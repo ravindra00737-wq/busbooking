@@ -223,7 +223,7 @@ select{
 .file-upload:hover{border-color:var(--brand);background:var(--brand-50);transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,118,110,0.1);}
 .file-upload input{display:none;}
 .table-wrap{overflow-x:auto;border-radius:var(--radius-md);border:1px solid var(--border);background:#fff;box-shadow:var(--shadow-sm);}
-table{width:100%;border-collapse:collapse;background:#fff;min-width:640px;}
+table{width:100%;border-collapse:collapse;background:#fff;min-width:720px;}
 th,td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--border);font-size:0.9rem;}
 th{
   background:var(--gradient-brand);
@@ -324,6 +324,13 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
   color:#1e40af;border-radius:12px;font-size:0.7rem;font-weight:700;
   margin-left:8px;
 }
+.source-badge{
+  display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.7rem;font-weight:700;
+  margin-left:6px;
+}
+.source-uploaded{background:#dbeafe;color:#1e40af;}
+.source-admin-added{background:#e0e7ff;color:#3730a3;}
+.source-self-registered{background:#fef3c7;color:#92400e;}
 .modal{
   display:none;position:fixed;inset:0;background:rgba(15,23,42,0.7);
   z-index:1000;align-items:center;justify-content:center;
@@ -476,6 +483,16 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
   position:relative;z-index:1;
 }
 
+.settings-section{
+  background:linear-gradient(135deg,#f8fafc,#f1f5f9);
+  padding:24px;border-radius:var(--radius-md);margin-bottom:20px;
+  border:2px solid var(--border);
+}
+.settings-section h3{
+  margin-bottom:14px;color:var(--brand-dark);display:flex;align-items:center;gap:10px;
+}
+.settings-section small{color:var(--text-muted);display:block;margin-top:6px;line-height:1.5;}
+
 @media(max-width:1024px){
   .container{padding:0 20px;}
   .card{padding:28px;}
@@ -538,7 +555,7 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
   .filter-bar{flex-direction:column;padding:14px;gap:12px;}
   .filter-bar .form-group{width:100%;min-width:0;}
   .filter-bar label{margin-right:0 !important;}
-  table{font-size:0.8rem;min-width:540px;}
+  table{font-size:0.8rem;min-width:640px;}
   th,td{padding:10px 12px;}
   th{font-size:0.75rem;letter-spacing:0.04em;}
   .alert{padding:13px 16px;font-size:0.85rem;margin-bottom:14px;}
@@ -842,7 +859,7 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
       <button class="btn btn-primary" onclick="showAddUserModal()" style="margin-bottom:20px;">➕ Add New Employee</button>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Mobile</th><th>Status</th><th>Limit</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Mobile</th><th>Source</th><th>Status</th><th>Limit</th><th>Actions</th></tr></thead>
           <tbody id="users-tbody"></tbody>
         </table>
       </div>
@@ -903,14 +920,30 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
         <div class="form-group"><label>Booking Opens At</label><input type="time" id="setting-open-time" value="10:00"></div>
         <div class="form-group"><label>Booking Closes At</label><input type="time" id="setting-close-time" value="18:30"></div>
       </div>
-      <div class="form-group">
-        <label>Profile Approval</label>
-        <select id="setting-require-approval">
-          <option value="disabled">Disabled – New profiles auto-activate</option>
-          <option value="enabled">Enabled – New profiles require admin approval</option>
-        </select>
-        <small style="color:var(--text-muted);display:block;margin-top:6px;">When enabled, newly created employee profiles stay "pending" until an admin approves them in User Management.</small>
+
+      <div class="settings-section">
+        <h3>🔐 Profile Approval Settings</h3>
+        <p style="color:var(--text-muted);margin-bottom:16px;font-size:0.9rem;">Control which new accounts require admin approval before they can log in.</p>
+        
+        <div class="form-group">
+          <label>Approval for Listed Employees (Uploaded Excel / Admin-Added)</label>
+          <select id="setting-require-approval-listed">
+            <option value="disabled">Disabled – Auto-activate listed employees</option>
+            <option value="enabled">Enabled – Require admin approval for listed employees</option>
+          </select>
+          <small>Applies to employees from the uploaded Excel list and employees added manually by admin via "Add New Employee".</small>
+        </div>
+        
+        <div class="form-group">
+          <label>Approval for Self-Registered Accounts</label>
+          <select id="setting-require-approval-self">
+            <option value="disabled">Disabled – Auto-activate self-registered accounts</option>
+            <option value="enabled">Enabled – Require admin approval for self-registered accounts</option>
+          </select>
+          <small>Applies to employees who create a new account themselves because they were NOT found in the uploaded employee list.</small>
+        </div>
       </div>
+
       <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
     </div>
   </div>
@@ -1057,7 +1090,14 @@ let currentMonth = new Date();
 let bookings = [];
 let trips = [];
 let users = [];
-let settings = {openTime: '10:00', closeTime: '18:30', requireApproval: false, busOperator: '', ticketTerms: ''};
+let settings = {
+  openTime: '10:00',
+  closeTime: '18:30',
+  requireApprovalListed: false,
+  requireApprovalSelfRegistered: false,
+  busOperator: '',
+  ticketTerms: ''
+};
 let seatAvailability = {};
 let currentTicketData = null;
 let selectedDateForBooking = null;
@@ -1136,9 +1176,19 @@ function loadAllData() {
     const s = snap.val();
     if(s) {
       settings = {...settings, ...s};
-      if(document.getElementById('setting-open-time')) document.getElementById('setting-open-time').value = s.openTime || '10:00';
-      if(document.getElementById('setting-close-time')) document.getElementById('setting-close-time').value = s.closeTime || '18:30';
-      if(document.getElementById('setting-require-approval')) document.getElementById('setting-require-approval').value = (settings.requireApproval ? 'enabled' : 'disabled');
+      // Backward compatibility: if old requireApproval exists, use it as fallback
+      if(s.hasOwnProperty('requireApproval') && !s.hasOwnProperty('requireApprovalListed')) {
+        settings.requireApprovalListed = s.requireApproval;
+        settings.requireApprovalSelfRegistered = s.requireApproval;
+      }
+      if(document.getElementById('setting-open-time')) document.getElementById('setting-open-time').value = settings.openTime || '10:00';
+      if(document.getElementById('setting-close-time')) document.getElementById('setting-close-time').value = settings.closeTime || '18:30';
+      if(document.getElementById('setting-require-approval-listed')) {
+        document.getElementById('setting-require-approval-listed').value = settings.requireApprovalListed ? 'enabled' : 'disabled';
+      }
+      if(document.getElementById('setting-require-approval-self')) {
+        document.getElementById('setting-require-approval-self').value = settings.requireApprovalSelfRegistered ? 'enabled' : 'disabled';
+      }
     }
   });
   db.ref('bus/seatAvailability').on('value', snap => { seatAvailability = snap.val() || {}; });
@@ -1173,7 +1223,6 @@ function loadAllData() {
       document.documentElement.style.setProperty('--brand', d.color);
       if(document.getElementById('brand-color')) document.getElementById('brand-color').value = d.color;
     }
-    // Load ticket customization from branding
     if(d.busOperator) {
       if(document.getElementById('brand-bus-operator')) document.getElementById('brand-bus-operator').value = d.busOperator;
       settings.busOperator = d.busOperator;
@@ -1376,10 +1425,15 @@ function completeSignupFromFound() {
   if(selectedSignupEmployee.password && String(selectedSignupEmployee.password).length > 0) {
     showAlert('This profile is already registered. Please login or use Forgot Password.', 'error'); return;
   }
-  const needsApproval = (settings.requireApproval === true || settings.requireApproval === 'enabled');
+  // Use listed employee approval setting
+  const needsApproval = settings.requireApprovalListed === true;
   const newStatus = needsApproval ? 'pending' : 'active';
   db.ref('bus/users/' + selectedSignupEmployee.id).update({
-    mobile: mobile, password: btoa(password), status: newStatus, accountActivatedAt: Date.now()
+    mobile: mobile,
+    password: btoa(password),
+    status: newStatus,
+    accountSource: selectedSignupEmployee.accountSource || 'uploaded',
+    accountActivatedAt: Date.now()
   }).then(() => {
     if(needsApproval) showAlert('Registration submitted! Pending admin approval.', 'success');
     else showAlert('Account activated successfully!', 'success');
@@ -1407,11 +1461,13 @@ function createManualAccount() {
   if(password.length < 6) { showAlert('Password must be at least 6 characters', 'error'); return; }
   const duplicateFound = users.some(u => u.employeeId === userId);
   if(duplicateFound) { showAlert('An account already exists with this ID.', 'error'); return; }
-  const needsApproval = (settings.requireApproval === true || settings.requireApproval === 'enabled');
+  // Use self-registered approval setting
+  const needsApproval = settings.requireApprovalSelfRegistered === true;
   const newStatus = needsApproval ? 'pending' : 'active';
   const newUser = {
     employeeId: userId, name: name, department: dept, mobile: mobile,
     password: btoa(password), status: newStatus, accountType: accountType,
+    accountSource: 'self-registered',
     bookingLimit: 1, createdAt: Date.now()
   };
   db.ref('bus/users').push(newUser).then(() => {
@@ -1493,7 +1549,6 @@ function saveBranding() {
     color: document.getElementById('brand-color').value
   };
   
-  // Add ticket customization fields if they exist
   const busOperatorInput = document.getElementById('brand-bus-operator');
   const ticketTermsInput = document.getElementById('brand-ticket-terms');
   if(busOperatorInput) brandingData.busOperator = busOperatorInput.value.trim();
@@ -1505,7 +1560,6 @@ function saveBranding() {
   db.ref('bus/branding').set(brandingData).then(() => {
     showAlert('Branding and Ticket settings saved successfully!', 'success');
     tempLogo = null; tempBg = null;
-    // Update local settings immediately
     if(brandingData.busOperator !== undefined) settings.busOperator = brandingData.busOperator;
     if(brandingData.ticketTerms !== undefined) settings.ticketTerms = brandingData.ticketTerms;
   }).catch(err => showAlert('Error: ' + err.message, 'error'));
@@ -1538,6 +1592,9 @@ function uploadEmployeeList(input) {
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
       const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
       let successCount = 0, errorCount = 0, errors = [];
+      // Use listed employee approval setting
+      const needsApproval = settings.requireApprovalListed === true;
+      const newStatus = needsApproval ? 'pending' : 'active';
       jsonData.slice(1).forEach((row, index) => {
         const empId = String(row[0] || '').trim();
         const name = String(row[1] || '').trim();
@@ -1547,13 +1604,14 @@ function uploadEmployeeList(input) {
         if(existingUser) { errorCount++; errors.push(`Row ${index + 2}: ID ${empId} exists`); return; }
         db.ref('bus/users').push({
           employeeId: empId, name: name, department: dept, mobile: '', password: '',
-          status: 'active', bookingLimit: 1, createdAt: Date.now()
+          status: newStatus, accountSource: 'uploaded', bookingLimit: 1, createdAt: Date.now()
         });
         successCount++;
       });
       if(errorCount === 0) {
         resultsDiv.className = 'upload-results success active';
-        resultsDiv.innerHTML = `<p>✅ Successfully uploaded ${successCount} employees!</p>`;
+        const statusNote = needsApproval ? ' (pending approval)' : ' (active)';
+        resultsDiv.innerHTML = `<p>✅ Successfully uploaded ${successCount} employees${statusNote}!</p>`;
       } else {
         resultsDiv.className = 'upload-results error active';
         resultsDiv.innerHTML = `<p>⚠️ ${errorCount} errors, ${successCount} success</p>`;
@@ -1874,6 +1932,13 @@ function saveSeatAvailability() {
   });
 }
 
+function getSourceBadge(source) {
+  if(source === 'uploaded') return '<span class="source-badge source-uploaded">📊 Uploaded</span>';
+  if(source === 'admin-added') return '<span class="source-badge source-admin-added">👤 Admin-Added</span>';
+  if(source === 'self-registered') return '<span class="source-badge source-self-registered">📝 Self-Registered</span>';
+  return '<span class="source-badge source-uploaded">📊 Uploaded</span>';
+}
+
 function renderUserManagement() {
   const tbody = document.getElementById('users-tbody');
   if(!tbody) return;
@@ -1890,7 +1955,7 @@ function renderUserManagement() {
   }
   
   if(filteredUsers.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-subtle);padding:36px;">No users found</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-subtle);padding:36px;">No users found</td></tr>';
     return;
   }
   tbody.innerHTML = filteredUsers.map(u => {
@@ -1899,12 +1964,14 @@ function renderUserManagement() {
     if(u.status === 'inactive') statusClass = 'status-inactive';
     if(u.status === 'pending') statusClass = 'status-pending';
     const bookingLimit = u.bookingLimit || 1;
+    const sourceBadge = getSourceBadge(u.accountSource);
     return `
       <tr>
         <td><strong>${u.employeeId}</strong></td>
         <td>${u.name}</td>
         <td>${u.department}</td>
         <td>${u.mobile || '-'}</td>
+        <td>${sourceBadge}</td>
         <td><span class="status-badge ${statusClass}">${statusText}</span></td>
         <td><input type="number" class="booking-limit-input" value="${bookingLimit}" min="1" onchange="updateBookingLimit('${u.id}', this.value)"></td>
         <td class="item-actions">
@@ -1963,23 +2030,32 @@ function saveUser() {
   if(duplicateFound) return showAlert('An account already exists for this Employee ID.', 'error');
   const userData = {
     employeeId: empId, name: name, department: dept, mobile: mobile,
-    bookingLimit: bookingLimit, status: 'active', updatedAt: Date.now()
+    bookingLimit: bookingLimit, updatedAt: Date.now()
   };
   if(password && password.length >= 6) userData.password = btoa(password);
   if(userId) {
+    // Edit existing - keep status and source
     db.ref('bus/users/' + userId).update(userData).then(() => { showAlert('Employee updated!', 'success'); closeModal('user-modal'); });
   } else {
+    // Add new - use listed employee approval setting
     if(!password || password.length < 6) return showAlert('Password is required for new employees (min 6 chars)', 'error');
     userData.password = btoa(password);
-    userData.status = 'active';
+    userData.accountSource = 'admin-added';
+    userData.status = settings.requireApprovalListed === true ? 'pending' : 'active';
     userData.createdAt = Date.now();
-    db.ref('bus/users').push(userData).then(() => { showAlert('Employee added successfully!', 'success'); closeModal('user-modal'); });
+    db.ref('bus/users').push(userData).then(() => {
+      const msg = userData.status === 'pending'
+        ? 'Employee added! Pending admin approval.'
+        : 'Employee added successfully!';
+      showAlert(msg, 'success');
+      closeModal('user-modal');
+    });
   }
 }
 
 function approveUser(userId) {
   if(!confirm('Approve this employee?')) return;
-  db.ref('bus/users/' + userId).update({status: 'active'}).then(() => {
+  db.ref('bus/users/' + userId).update({status: 'active', approvedAt: Date.now()}).then(() => {
     showAlert('Employee approved!', 'success');
     updateUserCounts();
     renderUserManagement();
@@ -2273,8 +2349,6 @@ function downloadTicketPDF() {
 function renderMyBookings() {
   if(!currentUser) return;
   let myBookings = bookings.filter(b => b.userId === currentUser.id);
-  
-  // Sort by bookedAt descending
   myBookings.sort((a, b) => b.bookedAt - a.bookedAt);
   
   const latestContainer = document.getElementById('latest-booking-container');
@@ -2288,11 +2362,9 @@ function renderMyBookings() {
     return;
   }
   
-  // Latest booking is the first one
   const latestBooking = myBookings[0];
   latestContainer.innerHTML = renderBookingCard(latestBooking, true);
   
-  // Populate dropdown with unique month-years from ALL bookings
   const sortedMonthYears = [...new Set(myBookings.map(b => {
     const d = new Date(b.bookedAt);
     return {
@@ -2304,7 +2376,6 @@ function renderMyBookings() {
   filterSelect.innerHTML = '<option value="">Select Month & Year</option>' + 
     sortedMonthYears.map(my => `<option value="${my.sortKey}">${my.label}</option>`).join('');
     
-  // Clear previous bookings initially
   previousContainer.innerHTML = '<p style="text-align:center;padding:20px;color:var(--text-muted);">Select a month and year to view previous bookings.</p>';
 }
 
@@ -2319,10 +2390,8 @@ function renderPreviousBookings() {
   }
   
   let myBookings = bookings.filter(b => b.userId === currentUser.id);
-  // Sort by bookedAt descending
   myBookings.sort((a, b) => b.bookedAt - a.bookedAt);
   
-  // Filter by selected month-year
   const filteredBookings = myBookings.filter(b => {
     const d = new Date(b.bookedAt);
     const sortKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -2376,7 +2445,8 @@ function saveSettings() {
   const updates = {
     openTime: document.getElementById('setting-open-time').value,
     closeTime: document.getElementById('setting-close-time').value,
-    requireApproval: document.getElementById('setting-require-approval').value === 'enabled'
+    requireApprovalListed: document.getElementById('setting-require-approval-listed').value === 'enabled',
+    requireApprovalSelfRegistered: document.getElementById('setting-require-approval-self').value === 'enabled'
   };
   db.ref('bus/settings').set(updates).then(() => {
     showAlert('Settings saved', 'success');
