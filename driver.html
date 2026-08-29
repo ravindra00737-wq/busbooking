@@ -1372,11 +1372,25 @@ function validateTicket(qrData) {
   }
   
   if(booking.status === 'booked') {
+    // Check if the ticket is for today's date to prevent old unscanned tickets from being used
+    const now = new Date();
+    const today = now.getFullYear() + '-' + 
+                  String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                  String(now.getDate()).padStart(2, '0');
+    
+    if (booking.tripDate !== today) {
+      showVerificationResult('invalid', '❌ NOT VALID', 
+        `This ticket is not valid for today's trip.<br><br>
+         <strong>Ticket Date:</strong> ${formatDateDisplay(booking.tripDate)}<br>
+         <strong>Current Date:</strong> ${formatDateDisplay(today)}`);
+      return;
+    }
+
     // Valid ticket - mark as boarded
-    const now = Date.now();
+    const currentTime = Date.now();
     db.ref('bus/bookings/' + booking.id).update({
       status: 'boarded',
-      boardedAt: now,
+      boardedAt: currentTime,
       boardedBy: currentDriver.name,
       boardedByDriverId: currentDriver.driverId
     }).then(() => {
@@ -1390,7 +1404,7 @@ function validateTicket(qrData) {
           <div><strong>Seat Number:</strong> <span>${booking.seatNumber}</span></div>
           <div><strong>Booking Status:</strong> <span>Boarded</span></div>
           <div><strong>Boarding Status:</strong> <span>✅ Just Boarded</span></div>
-          <div><strong>Boarding Time:</strong> <span>${new Date(now).toLocaleString()}</span></div>
+          <div><strong>Boarding Time:</strong> <span>${new Date(currentTime).toLocaleString()}</span></div>
         </div>`);
     }).catch(err => {
       showVerificationResult('invalid', 'Error', 'Failed to update boarding status: ' + err.message);
