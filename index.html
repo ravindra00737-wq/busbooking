@@ -882,6 +882,15 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
         <button class="btn btn-primary" onclick="addTrip()">➕ Add Trip</button>
       </div>
       <h3>Scheduled Trips</h3>
+      <div class="filter-bar">
+        <div class="form-group" style="flex:1; min-width:250px; margin-bottom:0;">
+          <label>Filter Trips</label>
+          <select id="admin-trip-filter" onchange="renderAdminTrips()">
+            <option value="upcoming" selected>Upcoming (Next 7 Days)</option>
+            <option value="all">All Trips</option>
+          </select>
+        </div>
+      </div>
       <div id="admin-trips-list"></div>
     </div>
   </div>
@@ -1879,8 +1888,75 @@ function addTrip() {
 
 function renderAdminTrips() {
   const container = document.getElementById('admin-trips-list');
-  if(trips.length === 0) { container.innerHTML = '<p style="color:var(--text-subtle);text-align:center;padding:28px;">No trips scheduled</p>'; return; }
-  container.innerHTML = trips.sort((a,b) => a.date.localeCompare(b.date)).map(t => {
+  const filterSelect = document.getElementById('admin-trip-filter');
+  
+  // Get current selected value to restore it after repopulating
+  const currentFilter = filterSelect ? filterSelect.value : 'upcoming';
+  
+  // Dynamically populate month/year options
+  if (filterSelect) {
+    // Keep the first two options (Upcoming, All)
+    const existingOptions = Array.from(filterSelect.options).slice(2).map(opt => opt.value);
+    
+    const uniqueMonthYears = [...new Set(trips.map(t => {
+      const [y, m] = t.date.split('-');
+      const d = new Date(y, m - 1, 1);
+      return {
+        value: `${y}-${m}`,
+        label: d.toLocaleString('default', { month: 'long', year: 'numeric' })
+      };
+    }))].sort((a, b) => b.value.localeCompare(a.value));
+    
+    // Check if we need to update options
+    const newValues = uniqueMonthYears.map(my => my.value);
+    const needsUpdate = existingOptions.length !== newValues.length || !existingOptions.every(val => newValues.includes(val));
+    
+    if (needsUpdate) {
+      // Remove old month/year options
+      while (filterSelect.options.length > 2) {
+        filterSelect.remove(2);
+      }
+      // Add new ones
+      uniqueMonthYears.forEach(my => {
+        const option = document.createElement('option');
+        option.value = my.value;
+        option.textContent = my.label;
+        filterSelect.appendChild(option);
+      });
+      // Restore selection if it still exists, otherwise default to upcoming
+      if (newValues.includes(currentFilter)) {
+        filterSelect.value = currentFilter;
+      } else {
+        filterSelect.value = 'upcoming';
+      }
+    }
+  }
+
+  const filterValue = filterSelect ? filterSelect.value : 'upcoming';
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const oneWeekLater = new Date(today);
+  oneWeekLater.setDate(today.getDate() + 7);
+
+  let filteredTrips = trips;
+
+  if (filterValue === 'upcoming') {
+    filteredTrips = trips.filter(t => {
+      const [y, m, d] = t.date.split('-').map(Number);
+      const tripDate = new Date(y, m - 1, d);
+      return tripDate >= today && tripDate <= oneWeekLater;
+    });
+  } else if (filterValue !== 'all') {
+    // Filter by specific month and year (e.g., "2023-10")
+    filteredTrips = trips.filter(t => t.date.startsWith(filterValue));
+  }
+
+  if(filteredTrips.length === 0) { 
+    container.innerHTML = '<p style="color:var(--text-subtle);text-align:center;padding:28px;">No trips scheduled for this period</p>'; 
+    return; 
+  }
+  
+  container.innerHTML = filteredTrips.sort((a,b) => a.date.localeCompare(b.date)).map(t => {
     const count = bookings.filter(b => b.tripDate === t.date && (b.status === 'booked' || b.status === 'boarded')).length;
     return `
       <div class="trip-item">
