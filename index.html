@@ -743,6 +743,7 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
   <div id="tab-calendar" class="tab-content">
     <div class="card">
       <h2>📅 Select Travel Date</h2>
+      <div id="trip-window-notice" style="display:none;margin:0 0 18px;padding:16px 18px;border-radius:var(--radius-md);font-size:1rem;font-weight:600;line-height:1.6;border:2px solid #cbd5e1;"></div>
       <div class="calendar-header">
         <button class="cal-nav-btn" onclick="changeMonth(-1)" aria-label="Previous month">‹</button>
         <h3 id="calendar-month-year"></h3>
@@ -1205,6 +1206,7 @@ function loadAllData() {
       if(document.getElementById('setting-require-approval-self')) {
         document.getElementById('setting-require-approval-self').value = settings.requireApprovalSelfRegistered ? 'enabled' : 'disabled';
       }
+      renderNotice();
     }
   });
   db.ref('bus/seatAvailability').on('value', snap => { seatAvailability = snap.val() || {}; });
@@ -1640,21 +1642,83 @@ function uploadEmployeeList(input) {
   input.value = '';
 }
 
+function formatTimeDisplay(hhmm) {
+  const p = (hhmm || '00:00').split(':').map(Number);
+  const h = p[0] || 0, m = p[1] || 0;
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  return (h % 12 === 0 ? 12 : h % 12) + ':' + String(m).padStart(2, '0') + ' ' + suffix;
+}
+
+function formatLongDate(dateStr) {
+  const p = (dateStr || '').split('-').map(Number);
+  return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
+}
+
+function dayOrdinal(dateStr) {
+  const d = Number((dateStr || '').split('-')[2]);
+  const r10 = d % 10, r100 = d % 100;
+  if(r10 === 1 && r100 !== 11) return d + 'st';
+  if(r10 === 2 && r100 !== 12) return d + 'nd';
+  if(r10 === 3 && r100 !== 13) return d + 'rd';
+  return d + 'th';
+}
+
+// Booking opens at openTime the day before the trip and closes at closeTime on the trip day.
+function getBookingWindow(tripDate) {
+  const p = (tripDate || '').split('-').map(Number);
+  const y = p[0], mo = p[1], d = p[2];
+  const op = (settings.openTime || '18:00').split(':').map(Number);
+  const cp = (settings.closeTime || '12:00').split(':').map(Number);
+  return {
+    opensAt: new Date(y, mo - 1, d - 1, op[0] || 0, op[1] || 0, 0, 0),
+    closesAt: new Date(y, mo - 1, d, cp[0] || 0, cp[1] || 0, 0, 0)
+  };
+}
+
+function nextUpcomingTrip() {
+  const todayStr = getLocalDateStr(new Date());
+  const future = trips.filter(t => t.date >= todayStr).sort((a, b) => a.date.localeCompare(b.date));
+  return future.length ? future[0] : null;
+}
+
+function renderNotice() {
+  const el = document.getElementById('trip-window-notice');
+  if(!el) return;
+  const trip = nextUpcomingTrip();
+  if(!trip) { el.style.display = 'none'; return; }
+  const win = getBookingWindow(trip.date);
+  const now = new Date();
+  const tripLong = formatLongDate(trip.date);
+  const openTime = formatTimeDisplay(settings.openTime || '18:00');
+  const closeTime = formatTimeDisplay(settings.closeTime || '12:00');
+  let html, bg, border, color;
+  if(now > win.closesAt) {
+    bg = '#f1f5f9'; border = '#cbd5e1'; color = '#475569';
+    html = 'Booking for <strong>' + tripLong + '</strong> has closed.';
+  } else if(now >= win.opensAt) {
+    bg = '#f0fdf4'; border = '#86efac'; color = '#166534';
+    html = 'Booking is open for <strong>' + tripLong + '</strong> until <strong>' + closeTime + ' on the ' + dayOrdinal(trip.date) + '</strong>.';
+  } else {
+    bg = '#fffbeb'; border = '#fcd34d'; color = '#78350f';
+    html = 'Next trip <strong>' + tripLong + '</strong>. Booking opens <strong>' + formatLongDate(getLocalDateStr(win.opensAt)) + ' at ' + openTime + '</strong> and closes <strong>' + formatLongDate(trip.date) + ' at ' + closeTime + '</strong>.';
+  }
+  el.style.display = 'block';
+  el.style.background = bg;
+  el.style.borderColor = border;
+  el.style.color = color;
+  el.innerHTML = html;
+}
+
 function selectDateForBooking(dateStr) {
   const trip = trips.find(t => t.date === dateStr);
   if(!trip) { showAlert('No bus scheduled for this date', 'error'); return; }
   const now = new Date();
-  const [openHour, openMin] = settings.openTime.split(':').map(Number);
-  const [closeHour, closeMin] = settings.closeTime.split(':').map(Number);
-  const currentTime = now.getHours() * 60 + now.getMinutes();
-  const openTime = openHour * 60 + openMin;
-  const closeTime = closeHour * 60 + closeMin;
-  const todayStr = getLocalDateStr(now);
-  if(dateStr !== todayStr) {
-    showAlert('Booking is only open on the travel day (' + formatDateDisplay(dateStr) + ')', 'error'); return;
+  const win = getBookingWindow(dateStr);
+  if(now > win.closesAt) {
+    showAlert('Booking for ' + formatDateDisplay(dateStr) + ' is closed. It closed at ' + formatTimeDisplay(settings.closeTime || '12:00') + ' on the trip day.', 'error'); return;
   }
-  if(currentTime < openTime || currentTime > closeTime) {
-    showAlert(`Booking is open from ${settings.openTime} to ${settings.closeTime} on travel day`, 'error'); return;
+  if(now < win.opensAt) {
+    showAlert('Booking for ' + formatDateDisplay(dateStr) + ' opens on ' + formatDateDisplay(getLocalDateStr(win.opensAt)) + ' at ' + formatTimeDisplay(settings.openTime || '18:00') + '. Please come back then.', 'error'); return;
   }
   const userData = users.find(u => u.id === currentUser.id);
   const bookingLimit = userData && userData.bookingLimit ? parseInt(userData.bookingLimit) : 1;
@@ -1711,6 +1775,7 @@ function renderCalendar() {
     div.innerHTML = `<div class="date-box">${day}</div>`;
     grid.appendChild(div);
   }
+  renderNotice();
 }
 
 function changeMonth(delta) { currentMonth.setMonth(currentMonth.getMonth() + delta); renderCalendar(); }
@@ -1805,31 +1870,74 @@ function confirmBookingWithPassenger() {
   saveBooking(passengerName, passengerRelation);
 }
 
+function isSeatTaken(tripDate, seatNum) {
+  return bookings.some(b => b.tripDate === tripDate && b.seatNumber === seatNum && (b.status === 'booked' || b.status === 'boarded'));
+}
+
+// Atomic per-seat lock so two people cannot take the same seat at the same moment.
+// A lock older than 20 seconds with no live booking behind it is treated as orphaned and reused.
+function reserveSeat(tripDate, seatNum) {
+  const lockRef = db.ref('bus/seatLocks/' + tripDate + '/' + seatNum);
+  return lockRef.transaction(current => {
+    if(isSeatTaken(tripDate, seatNum)) return;
+    if(current && (Date.now() - (current.at || 0)) < 20000) return;
+    return { at: Date.now(), userId: currentUser ? currentUser.id : null };
+  }).then(res => {
+    return { ok: !!(res && res.committed) };
+  }).catch(() => {
+    // Lock path not writable under the database rules: fall back to the plain re-check.
+    return { ok: !isSeatTaken(tripDate, seatNum), degraded: true };
+  });
+}
+
 function saveBooking(passengerName, relation) {
   const trip = trips.find(t => t.date === selectedDateForBooking);
   if(!trip) return;
-  const booking = {
-    userId: currentUser.id,
-    employeeId: currentUser.employeeId,
-    bookedByEmployeeName: currentUser.name,
-    name: passengerName,
-    relation: relation,
-    department: currentUser.department,
-    mobile: currentUser.mobile,
-    tripDate: selectedDateForBooking,
-    tripTime: trip.time,
-    seatNumber: selectedSeatForBooking,
-    bookedAt: Date.now(),
-    status: 'booked',
-    secureToken: generateSecureToken()
-  };
-  db.ref('bus/bookings').push(booking).then(() => {
-    const relationText = relation === 'Self' ? '' : ` for ${passengerName} (${relation})`;
-    showAlert(`Booking confirmed for seat ${selectedSeatForBooking}${relationText}!`, 'success');
-    selectedDateForBooking = null;
+  const seat = selectedSeatForBooking;
+  const tripDate = selectedDateForBooking;
+  const win = getBookingWindow(tripDate);
+  if(new Date() > win.closesAt) {
+    showAlert('Booking for ' + formatDateDisplay(tripDate) + ' is closed. It closed at ' + formatTimeDisplay(settings.closeTime || '12:00') + ' on the trip day.', 'error');
+    return;
+  }
+  if(isSeatTaken(tripDate, seat)) {
+    showAlert('Seat ' + seat + ' has just been taken. Please pick another seat.', 'error');
     selectedSeatForBooking = null;
-    switchTab('bookings');
-  }).catch(err => showAlert('Error: ' + err.message, 'error'));
+    switchTab('seat-selection');
+    renderSeatSelection();
+    return;
+  }
+  reserveSeat(tripDate, seat).then(res => {
+    if(!res.ok) {
+      showAlert('Seat ' + seat + ' has just been taken. Please pick another seat.', 'error');
+      selectedSeatForBooking = null;
+      switchTab('seat-selection');
+      renderSeatSelection();
+      return;
+    }
+    const booking = {
+      userId: currentUser.id,
+      employeeId: currentUser.employeeId,
+      bookedByEmployeeName: currentUser.name,
+      name: passengerName,
+      relation: relation,
+      department: currentUser.department,
+      mobile: currentUser.mobile,
+      tripDate: tripDate,
+      tripTime: trip.time,
+      seatNumber: seat,
+      bookedAt: Date.now(),
+      status: 'booked',
+      secureToken: generateSecureToken()
+    };
+    db.ref('bus/bookings').push(booking).then(() => {
+      const relationText = relation === 'Self' ? '' : ` for ${passengerName} (${relation})`;
+      showAlert(`Booking confirmed for seat ${seat}${relationText}!`, 'success');
+      selectedDateForBooking = null;
+      selectedSeatForBooking = null;
+      switchTab('bookings');
+    }).catch(err => showAlert('Error: ' + err.message, 'error'));
+  });
 }
 
 function updateDashboardStats() {
