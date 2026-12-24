@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
 :root {
   --brand: #0f766e;
@@ -1029,7 +1029,21 @@ tbody tr:nth-child(even):hover {
 .date-ctl{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .date-ctl-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;font-size:0.9rem;background:#fff;border:1.5px solid var(--border-strong);color:var(--brand-dark);}
 .date-ctl-btn:hover{background:var(--brand-50);border-color:var(--brand);}
-.driver-ctl{display:inline-flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:700;color:var(--brand-dark);white-space:nowrap;}
+/* Form Details panel */
+.fd-pop{width:min(370px,calc(100vw - 24px));padding:14px;}
+.fd-pop h4{margin:0 0 10px;font-size:0.95rem;font-weight:800;color:var(--brand-dark);}
+.fd-row{margin-bottom:10px;}
+.fd-row > label{display:block;font-size:0.7rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.fd-row input[type=text],.fd-row input[type=date]{width:100%;padding:9px 11px;font-size:0.9rem;font-weight:500;}
+.fd-sig-tabs{display:flex;gap:6px;margin-bottom:6px;}
+.fd-sig-tabs button{flex:1;padding:7px 0;font-size:0.78rem;font-weight:700;border:1.5px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;font-family:inherit;color:var(--text-muted);}
+.fd-sig-tabs button.active{background:var(--brand-50);border-color:var(--brand);color:var(--brand-dark);}
+.fd-canvas-wrap{border:1.5px dashed var(--border-strong);border-radius:10px;background:#fff;padding:3px;}
+#fd-signature{display:block;width:100%;height:88px;touch-action:none;cursor:crosshair;}
+.fd-hint{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:0.7rem;color:var(--text-subtle);}
+.fd-clear{background:none;border:none;color:var(--danger);font-size:0.72rem;font-weight:700;cursor:pointer;font-family:inherit;padding:0;}
+#fd-signature-text{font-family:'Dancing Script','Segoe Script','Bradley Hand',cursive;font-size:1.25rem;}
+
 .driver-ctl input{width:210px;padding:11px 12px;font-size:0.9rem;font-weight:500;background:#fff;}
 @media(max-width:520px){ .driver-ctl{width:100%;} .driver-ctl input{flex:1;width:auto;} }
 .date-ctl-pop{position:fixed;top:0;left:0;z-index:900;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);padding:14px;width:min(340px,calc(100vw - 24px));}
@@ -1072,7 +1086,10 @@ tbody tr:nth-child(even):hover {
 #print-sheet .sign .hr{font-weight:800;font-size:11pt;}
 #print-sheet .sign .r{display:flex;gap:14mm;margin-top:3.4mm;font-size:11pt;}
 #print-sheet .sign .f{display:flex;align-items:flex-end;gap:1.6mm;}
-#print-sheet .sign .line{border-bottom:0.3mm solid #6e2e62;height:4.6mm;min-width:48mm;}
+#print-sheet .sign .line{border-bottom:0.3mm solid #6e2e62;min-height:5mm;min-width:48mm;display:inline-block;vertical-align:bottom;padding:0 1.5mm;line-height:1.2;}
+#print-sheet .sign .v{font-weight:700;color:#6e2e62;}
+#print-sheet .sign .sig-img{height:11mm;width:auto;display:block;margin-bottom:0.6mm;}
+#print-sheet .sign .sig-text{font-family:'Dancing Script','Segoe Script','Bradley Hand',cursive;font-size:19pt;color:#111;line-height:1.1;padding:0 2mm;}
 
 @media print{
   @page{size:A4 portrait;margin:12.7mm;}
@@ -1206,7 +1223,36 @@ tbody tr:nth-child(even):hover {
             📅 <span id="passenger-date-label">Select a trip</span>
           </button>
           <button type="button" class="btn btn-primary" id="passenger-pdf-btn" onclick="downloadPassengerListPDF()" disabled>⬇ Download PDF</button>
-          <label class="driver-ctl" for="passenger-driver-name"><span>Driver</span><input type="text" id="passenger-driver-name" placeholder="Name for the sheet" autocomplete="off" oninput="saveSheetDriverName()"></label>
+          <button type="button" class="btn btn-outline" id="form-details-btn" onclick="toggleFormDetails()">📝 Form Details</button>
+          <div class="date-ctl-pop fd-pop" id="form-details-pop" style="display:none;">
+            <h4>Form Details</h4>
+            <div class="fd-row">
+              <label for="fd-driver">Driver</label>
+              <input type="text" id="fd-driver" placeholder="Driver name" autocomplete="off" oninput="saveFormDetails()">
+            </div>
+            <div class="fd-row">
+              <label for="fd-manager">Transportation Manager</label>
+              <input type="text" id="fd-manager" placeholder="Manager name" autocomplete="off" oninput="saveFormDetails()">
+            </div>
+            <div class="fd-row">
+              <label>Signature</label>
+              <div class="fd-sig-tabs">
+                <button type="button" id="fd-tab-draw" class="active" onclick="setSigMode('draw')">Draw</button>
+                <button type="button" id="fd-tab-type" onclick="setSigMode('type')">Type</button>
+              </div>
+              <div id="fd-sig-draw">
+                <div class="fd-canvas-wrap"><canvas id="fd-signature" width="600" height="176"></canvas></div>
+                <div class="fd-hint"><span>Sign with a finger or the mouse</span><button type="button" class="fd-clear" onclick="clearSignature()">Clear</button></div>
+              </div>
+              <div id="fd-sig-type" style="display:none;">
+                <input type="text" id="fd-signature-text" placeholder="Type the name" autocomplete="off" oninput="saveFormDetails()">
+              </div>
+            </div>
+            <div class="fd-row" style="margin-bottom:0;">
+              <label for="fd-date">Date</label>
+              <input type="date" id="fd-date" onchange="saveFormDetails()">
+            </div>
+          </div>
           <div class="date-ctl-pop" id="passenger-cal-pop" style="display:none;">
             <div class="calendar-header">
               <button type="button" class="cal-nav-btn" onclick="passengerCalShift(-1)" aria-label="Previous month">‹</button>
@@ -1272,7 +1318,8 @@ let html5QrCode = null;
 let isScannerRunning = false;
 
 document.addEventListener('DOMContentLoaded', () => {
-  restoreSheetDriverName();
+  restoreFormDetails();
+  initSignaturePad();
   loadAllData();
 });
 
@@ -1651,11 +1698,57 @@ function layoutBox(el) {
   return {left: left, top: top, right: left + el.offsetWidth, bottom: top + el.offsetHeight};
 }
 
-function createTripDateControl(cfg) {
-  const state = {month: null};
+// one placement routine for every popup panel: tight under its button, inside the window
+function placePanelUnder(pop, btn) {
+  const r = layoutBox(btn);
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let left = r.left;
+  if(left + w > window.innerWidth - 12) left = window.innerWidth - w - 12;
+  if(left < 12) left = 12;
+  let top = r.bottom + 4;
+  pop.style.maxHeight = '';
+  pop.style.overflowY = '';
+  const roomBelow = window.innerHeight - top - 12;
+  if(h > roomBelow) {
+    const roomAbove = r.top - 4 - 12;
+    if(h <= roomAbove) {
+      top = r.top - h - 4;
+    } else if(roomBelow >= 160) {
+      pop.style.maxHeight = roomBelow + 'px';
+      pop.style.overflowY = 'auto';
+    } else {
+      top = Math.max(12, window.innerHeight - h - 12);
+    }
+  }
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function createPanelController(cfg) {
   const byId = id => document.getElementById(id);
-  const isOpen = () => { const p = byId(cfg.pop); return !!p && p.style.display !== 'none'; };
-  const close = () => { const p = byId(cfg.pop); if(p) p.style.display = 'none'; };
+  return {
+    btnId: cfg.btn,
+    popId: cfg.pop,
+    isOpen: function() { const p = byId(cfg.pop); return !!p && p.style.display !== 'none'; },
+    close: function() { const p = byId(cfg.pop); if(p) p.style.display = 'none'; },
+    owns: function(t) { return !!(t.closest('#' + cfg.pop) || t.closest('#' + cfg.btn)); },
+    place: function() {
+      const pop = byId(cfg.pop), btn = byId(cfg.btn);
+      if(!pop || !btn || pop.style.display === 'none') return;
+      placePanelUnder(pop, btn);
+    },
+    open: function() {
+      const pop = byId(cfg.pop);
+      if(!pop) return;
+      if(pop.parentNode !== document.body) document.body.appendChild(pop);
+      pop.style.display = 'block';
+    }
+  };
+}
+
+function createTripDateControl(cfg) {
+  const panel = createPanelController({btn: cfg.btn, pop: cfg.pop});
+  const state = {month: null};
 
   function render() {
     drawTripCalendar({
@@ -1667,41 +1760,11 @@ function createTripDateControl(cfg) {
     });
   }
 
-  function place() {
-    const pop = byId(cfg.pop), btn = byId(cfg.btn);
-    if(!pop || !btn || pop.style.display === 'none') return;
-    const r = layoutBox(btn);
-    const w = pop.offsetWidth, h = pop.offsetHeight;
-    let left = r.left;
-    if(left + w > window.innerWidth - 12) left = window.innerWidth - w - 12;
-    if(left < 12) left = 12;
-    let top = r.bottom + 4;
-    pop.style.maxHeight = '';
-    pop.style.overflowY = '';
-    const roomBelow = window.innerHeight - top - 12;
-    if(h > roomBelow) {
-      const roomAbove = r.top - 4 - 12;
-      if(h <= roomAbove) {
-        top = r.top - h - 4;
-      } else if(roomBelow >= 160) {
-        pop.style.maxHeight = roomBelow + 'px';
-        pop.style.overflowY = 'auto';
-      } else {
-        top = Math.max(12, window.innerHeight - h - 12);
-      }
-    }
-    pop.style.left = left + 'px';
-    pop.style.top = top + 'px';
-  }
-
   function toggle() {
-    const pop = byId(cfg.pop), btn = byId(cfg.btn);
-    if(!pop || !btn) return;
-    if(pop.style.display !== 'none') { pop.style.display = 'none'; return; }
-    if(pop.parentNode !== document.body) document.body.appendChild(pop);
+    if(panel.isOpen()) { panel.close(); return; }
     render();
-    pop.style.display = 'block';
-    place();
+    panel.open();
+    panel.place();
   }
 
   function shift(delta) {
@@ -1710,11 +1773,7 @@ function createTripDateControl(cfg) {
     render();
   }
 
-  function owns(target) {
-    return !!(target.closest('#' + cfg.pop) || target.closest('#' + cfg.btn));
-  }
-
-  return {toggle: toggle, shift: shift, place: place, close: close, isOpen: isOpen, owns: owns};
+  return {toggle: toggle, shift: shift, place: panel.place, close: panel.close, isOpen: panel.isOpen, owns: panel.owns, btnId: cfg.btn, popId: cfg.pop};
 }
 
 const passengerCal = createTripDateControl({
@@ -1727,32 +1786,39 @@ const dashboardCal = createTripDateControl({
   onPick: function(dateStr) { dashboardSelectDate(dateStr); }
 });
 
-const tripDateControls = [passengerCal, dashboardCal];
+const formDetails = createPanelController({btn: 'form-details-btn', pop: 'form-details-pop'});
+
+const allPanels = [passengerCal, dashboardCal, formDetails];
 
 function togglePassengerCalendar() { passengerCal.toggle(); }
 function passengerCalShift(delta) { passengerCal.shift(delta); }
 function toggleDashboardCalendar() { dashboardCal.toggle(); }
 function dashboardCalShift(delta) { dashboardCal.shift(delta); }
+function toggleFormDetails() {
+  if(formDetails.isOpen()) { formDetails.close(); return; }
+  formDetails.open();
+  formDetails.place();
+}
 
 // an open panel stays attached to its button while the page moves, and closes if the button leaves the screen
-function keepTripCalendarsPlaced() {
-  tripDateControls.forEach(function(c) {
+function keepPanelsPlaced() {
+  allPanels.forEach(function(c) {
     if(!c.isOpen()) return;
-    const btn = document.getElementById(c === passengerCal ? 'passenger-date-btn' : 'dashboard-date-btn');
+    const btn = document.getElementById(c.btnId);
     if(!btn) return;
     const r = layoutBox(btn);
     if(r.bottom < 0 || r.top > window.innerHeight) { c.close(); return; }
     c.place();
   });
 }
-window.addEventListener('scroll', keepTripCalendarsPlaced, true);
-window.addEventListener('resize', keepTripCalendarsPlaced);
+window.addEventListener('scroll', keepPanelsPlaced, true);
+window.addEventListener('resize', keepPanelsPlaced);
 document.addEventListener('keydown', function(e) {
   if(e.key !== 'Escape' && e.key !== 'Esc') return;
-  tripDateControls.forEach(function(c) { c.close(); });
+  allPanels.forEach(function(c) { c.close(); });
 });
 document.addEventListener('click', function(e) {
-  tripDateControls.forEach(function(c) {
+  allPanels.forEach(function(c) {
     if(c.isOpen() && !c.owns(e.target)) c.close();
   });
 });
@@ -1783,6 +1849,7 @@ function passengerSelectDate(dateStr) {
   passengerDate = dateStr;
   const pop = document.getElementById('passenger-cal-pop');
   if(pop) pop.style.display = 'none';
+  setFormDate(dateStr);
   updatePassengerDateLabel();
   loadPassengerList();
 }
@@ -1843,30 +1910,129 @@ function sheetBand() {
     </div>`;
 }
 
-// the driver written on the sheet: whatever is typed in the Driver box next to the download
-// button, remembered on this device so it does not have to be typed again. Blank prints a blank line.
-const SHEET_DRIVER_KEY = 'driverSheetDriverName';
+// ---- Form Details: driver, transportation manager, signature (drawn or typed) and the date ----
+// Everything here stays on this device in localStorage. Nothing is written to Firebase.
+const FD_KEYS = {
+  driver: 'driverSheetDriverName',
+  manager: 'driverSheetManagerName',
+  sigText: 'driverSheetSignatureText',
+  sigImg: 'driverSheetSignatureImage',
+  mode: 'driverSheetSignatureMode'
+};
+let fdSigMode = 'draw';
+let fdSigDrawn = false;
 
-function sheetDriverName() {
-  const input = document.getElementById('passenger-driver-name');
-  return input ? input.value.trim() : '';
-}
+function fdEl(id) { return document.getElementById(id); }
 
-function saveSheetDriverName() {
-  try { localStorage.setItem(SHEET_DRIVER_KEY, sheetDriverName()); } catch(e) {}
-}
+function fdValue(id) { const el = fdEl(id); return el ? el.value.trim() : ''; }
 
-function restoreSheetDriverName() {
-  const input = document.getElementById('passenger-driver-name');
-  if(!input) return;
+function saveFormDetails() {
   try {
-    const saved = localStorage.getItem(SHEET_DRIVER_KEY);
-    if(saved) input.value = saved;
+    localStorage.setItem(FD_KEYS.driver, fdValue('fd-driver'));
+    localStorage.setItem(FD_KEYS.manager, fdValue('fd-manager'));
+    localStorage.setItem(FD_KEYS.sigText, fdValue('fd-signature-text'));
+    localStorage.setItem(FD_KEYS.mode, fdSigMode);
+    if(fdSigDrawn && fdEl('fd-signature')) localStorage.setItem(FD_KEYS.sigImg, fdEl('fd-signature').toDataURL('image/png'));
+    else localStorage.removeItem(FD_KEYS.sigImg);
   } catch(e) {}
 }
 
+function restoreFormDetails() {
+  try {
+    const driver = localStorage.getItem(FD_KEYS.driver);
+    const manager = localStorage.getItem(FD_KEYS.manager);
+    const sigText = localStorage.getItem(FD_KEYS.sigText);
+    const mode = localStorage.getItem(FD_KEYS.mode);
+    if(driver && fdEl('fd-driver')) fdEl('fd-driver').value = driver;
+    if(manager && fdEl('fd-manager')) fdEl('fd-manager').value = manager;
+    if(sigText && fdEl('fd-signature-text')) fdEl('fd-signature-text').value = sigText;
+    setSigMode(mode === 'type' ? 'type' : 'draw', true);
+    const img = localStorage.getItem(FD_KEYS.sigImg);
+    if(img) {
+      const im = new Image();
+      im.onload = function() {
+        const c = fdEl('fd-signature');
+        if(!c) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(im, 0, 0, c.width, c.height);
+        fdSigDrawn = true;
+      };
+      im.src = img;
+    }
+  } catch(e) {}
+}
+
+function setSigMode(mode, quiet) {
+  fdSigMode = (mode === 'type') ? 'type' : 'draw';
+  if(fdEl('fd-sig-draw')) fdEl('fd-sig-draw').style.display = fdSigMode === 'draw' ? 'block' : 'none';
+  if(fdEl('fd-sig-type')) fdEl('fd-sig-type').style.display = fdSigMode === 'type' ? 'block' : 'none';
+  if(fdEl('fd-tab-draw')) fdEl('fd-tab-draw').classList.toggle('active', fdSigMode === 'draw');
+  if(fdEl('fd-tab-type')) fdEl('fd-tab-type').classList.toggle('active', fdSigMode === 'type');
+  if(!quiet) saveFormDetails();
+}
+
+function clearSignature() {
+  const c = fdEl('fd-signature');
+  if(c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  fdSigDrawn = false;
+  saveFormDetails();
+}
+
+// what goes on the Signature line: the drawing if there is one, else the typed name, else nothing
+function signatureHtml() {
+  if(fdSigMode === 'draw' && fdSigDrawn && fdEl('fd-signature')) {
+    try { return '<img class="sig-img" src="' + fdEl('fd-signature').toDataURL('image/png') + '" alt="">'; } catch(e) {}
+  }
+  const typed = fdValue('fd-signature-text');
+  if(typed) return '<span class="sig-text">' + sheetEsc(typed) + '</span>';
+  return '';
+}
+
+function initSignaturePad() {
+  const c = fdEl('fd-signature');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#111827';
+  let drawing = false, last = null;
+  function point(e) {
+    const r = c.getBoundingClientRect();
+    return {x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height)};
+  }
+  c.addEventListener('pointerdown', function(e) {
+    drawing = true;
+    last = point(e);
+    try { c.setPointerCapture(e.pointerId); } catch(err) {}
+    e.preventDefault();
+  });
+  c.addEventListener('pointermove', function(e) {
+    if(!drawing) return;
+    const p = point(e);
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    last = p;
+    fdSigDrawn = true;
+    e.preventDefault();
+  });
+  function endStroke() { if(drawing) { drawing = false; saveFormDetails(); } }
+  c.addEventListener('pointerup', endStroke);
+  c.addEventListener('pointercancel', endStroke);
+  c.addEventListener('pointerleave', endStroke);
+}
+
+// the sheet date follows the trip date unless it is edited by hand
+function setFormDate(dateStr) {
+  const d = fdEl('fd-date');
+  if(d) d.value = dateStr || '';
+}
+
 function sheetMeta(dateStr, trip) {
-  const driver = sheetDriverName();
+  const driver = fdValue('fd-driver');
   return `<div class="meta">
       <div class="f"><span>Date:</span><span class="line"><span class="v">${sheetEsc(formatDateDisplay(dateStr))}</span></span></div>
       <div class="f"><span>Time:</span><span class="line"><span class="v">${sheetEsc(trip.time || '')}</span></span></div>
@@ -1875,10 +2041,12 @@ function sheetMeta(dateStr, trip) {
 }
 
 function sheetSign() {
+  const manager = fdValue('fd-manager');
+  const signDate = fdValue('fd-date');
   return `<div class="sign">
       <div class="hr">Transportation Manager (HR Department)</div>
-      <div class="r"><div class="f"><span>Name:</span><span class="line"></span></div></div>
-      <div class="r"><div class="f"><span>Signature:</span><span class="line"></span></div><div class="f"><span>Date:</span><span class="line" style="min-width:34mm;"></span></div></div>
+      <div class="r"><div class="f"><span>Name:</span><span class="line">${manager ? '<span class="v">' + sheetEsc(manager) + '</span>' : ''}</span></div></div>
+      <div class="r"><div class="f"><span>Signature:</span><span class="line">${signatureHtml()}</span></div><div class="f"><span>Date:</span><span class="line" style="min-width:34mm;">${signDate ? '<span class="v">' + sheetEsc(formatDateDisplay(signDate)) + '</span>' : ''}</span></div></div>
     </div>`;
 }
 
@@ -1918,7 +2086,7 @@ function downloadPassengerListPDF() {
     showAlert('Pick a trip date first', 'warning');
     return;
   }
-  saveSheetDriverName();
+  saveFormDetails();
   buildPassengerSheet(passengerDate);
   window.print();
 }
