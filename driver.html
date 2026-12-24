@@ -214,6 +214,7 @@ h1, h2, h3, h4 {
   box-shadow: 0 4px 12px -2px rgba(15,118,110,0.4);
 }
 
+.user-info.hidden{display:none;}
 .nav-btn.hidden {
   display: none !important;
 }
@@ -1117,9 +1118,15 @@ tbody tr:nth-child(even):hover {
     <div class="login-box">
       <div class="card">
         <h2>🔐 Driver Login</h2>
-        <div class="form-group"><label>Driver ID</label><input type="text" id="login-driverid" placeholder="Enter Driver ID"></div>
-        <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="Enter Password"></div>
-        <button class="btn btn-primary btn-full" onclick="driverLogin()">Login</button>
+        <div id="login-start">
+          <p style="color:var(--text-muted);margin-bottom:18px;">Sign in to open the scanner, the dashboard and the passenger list.</p>
+          <button class="btn btn-primary btn-full" id="login-open-btn" onclick="openDriverPassword()">Login</button>
+        </div>
+        <div id="login-password-step" style="display:none;">
+          <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="Enter Password" onkeydown="if(event.key==='Enter') driverLogin();"></div>
+          <button class="btn btn-primary btn-full" onclick="driverLogin()">Sign in</button>
+          <button class="btn btn-outline btn-full" onclick="closeDriverPassword()" style="margin-top:10px;">Back</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1149,9 +1156,19 @@ tbody tr:nth-child(even):hover {
       <h2>📊 Trip Dashboard</h2>
       <div class="form-group">
         <label>Select Trip Date</label>
-        <select id="dashboard-trip" onchange="loadDashboard()">
-          <option value="">Select a trip</option>
-        </select>
+        <div class="date-ctl">
+          <button type="button" class="btn date-ctl-btn" id="dashboard-date-btn" onclick="toggleDashboardCalendar()">
+            📅 <span id="dashboard-date-label">Select a trip</span>
+          </button>
+          <div class="date-ctl-pop" id="dashboard-cal-pop" style="display:none;">
+            <div class="calendar-header">
+              <button type="button" class="cal-nav-btn" onclick="dashboardCalShift(-1)" aria-label="Previous month">‹</button>
+              <h3 id="dashboard-cal-title"></h3>
+              <button type="button" class="cal-nav-btn" onclick="dashboardCalShift(1)" aria-label="Next month">›</button>
+            </div>
+            <div class="calendar-grid" id="dashboard-cal-grid"></div>
+          </div>
+        </div>
       </div>
       
       <div class="stats-grid">
@@ -1258,7 +1275,7 @@ function loadAllData() {
   db.ref('bus/trips').on('value', snap => {
     const data = snap.val();
     trips = data ? Object.entries(data).map(([id, val]) => ({id, ...val})) : [];
-    populateTripDropdowns();
+    refreshTripViews();
   });
   
   db.ref('bus/bookings').on('value', snap => {
@@ -1274,17 +1291,10 @@ function loadAllData() {
   });
 }
 
-function populateTripDropdowns() {
-  const dashboardSelect = document.getElementById('dashboard-trip');
-  const passengerSelect = document.getElementById('passenger-trip');
-  
-  const options = trips.sort((a,b) => a.date.localeCompare(b.date)).map(t => 
-    `<option value="${t.date}">${formatDateDisplay(t.date)} - ${t.time}</option>`
-  ).join('');
-  
-  if(dashboardSelect) dashboardSelect.innerHTML = '<option value="">Select a trip</option>' + options;
-  if(passengerSelect) passengerSelect.innerHTML = '<option value="">Select a trip</option>' + options;
+function refreshTripViews() {
+  // both tabs now pick their date from the calendar; keep whatever is on screen in step
   if(passengerDate) { updatePassengerDateLabel(); loadPassengerList(); }
+  if(dashboardDate) { updateDashboardDateLabel(); loadDashboard(); }
 }
 
 function formatDateDisplay(dateStr) {
@@ -1307,10 +1317,12 @@ function switchTab(tabName) {
   if(tabName === 'passengers') loadPassengerList();
 }
 
-function showLogin() {
+function showLogin(openNow) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.getElementById('tab-login').classList.add('active');
   updateNav();
+  if(openNow === false) closeDriverPassword();
+  else openDriverPassword();
 }
 
 function updateNav() {
@@ -1332,27 +1344,43 @@ function updateNav() {
   }
 }
 
+// the landing screen shows only a Login button; the password field appears when it is tapped
+function openDriverPassword() {
+  document.getElementById('login-start').style.display = 'none';
+  document.getElementById('login-password-step').style.display = 'block';
+  const input = document.getElementById('login-password');
+  input.value = '';
+  setTimeout(function() { input.focus(); }, 60);
+}
+
+function closeDriverPassword() {
+  document.getElementById('login-start').style.display = 'block';
+  document.getElementById('login-password-step').style.display = 'none';
+  const input = document.getElementById('login-password');
+  if(input) input.value = '';
+}
+
 function driverLogin() {
-  const driverId = document.getElementById('login-driverid').value.trim();
   const password = document.getElementById('login-password').value;
   
-  if(!driverId || !password) {
-    showAlert('Please fill all fields', 'error');
+  if(!password) {
+    showAlert('Please enter the password', 'error');
     return;
   }
   
-  // Default driver credentials (you can change these)
-  if(driverId === 'DRIVER001' && password === 'Driver@2026') {
+  // same check as before, only the Driver ID field is gone
+  if(password === 'Driver@2026') {
     currentDriver = {
       id: 'driver-001',
-      driverId: driverId,
+      driverId: 'DRIVER001',
       name: 'Bus Driver'
     };
     showAlert('Login successful!', 'success');
     updateNav();
     switchTab('scanner');
+    closeDriverPassword();
   } else {
-    showAlert('Invalid Driver ID or Password', 'error');
+    showAlert('Invalid password', 'error');
   }
 }
 
@@ -1360,8 +1388,9 @@ function logout() {
   currentDriver = null;
   stopScanner();
   updateNav();
-  showLogin();
-  ['login-driverid','login-password'].forEach(id => document.getElementById(id).value = '');
+  showLogin(false);
+  const input = document.getElementById('login-password');
+  if(input) input.value = '';
 }
 
 // ============ QR SCANNER ============
@@ -1521,8 +1550,12 @@ function resetScanner() {
 
 // ============ DASHBOARD ============
 function loadDashboard() {
-  const tripDate = document.getElementById('dashboard-trip').value;
-  if(!tripDate) return;
+  const tripDate = dashboardDate;
+  updateDashboardDateLabel();
+  if(!tripDate) {
+    ['stat-total','stat-boarded','stat-remaining','stat-cancelled'].forEach(id => document.getElementById(id).innerText = '0');
+    return;
+  }
   
   const tripBookings = bookings.filter(b => b.tripDate === tripDate);
   
@@ -1539,7 +1572,7 @@ function loadDashboard() {
 
 // ============ PASSENGER LIST ============
 let passengerDate = null;
-let passengerCalMonth = null;
+let dashboardDate = null;
 const CAL_DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
 
 function getLocalDateStr(d) {
@@ -1551,7 +1584,7 @@ function passengerTrip(dateStr) {
 }
 
 // the month the calendar opens on: this month if a trip is still to come, else the next one, else the last
-function passengerCalDefaultMonth() {
+function calDefaultMonth() {
   const todayStr = getLocalDateStr(new Date());
   const sorted = trips.slice().sort((a, b) => a.date.localeCompare(b.date));
   const upcoming = sorted.find(t => t.date >= todayStr);
@@ -1605,19 +1638,7 @@ function drawTripCalendar(cfg) {
   }
 }
 
-function togglePassengerCalendar() {
-  const pop = document.getElementById('passenger-cal-pop');
-  const btn = document.getElementById('passenger-date-btn');
-  if(!pop || !btn) return;
-  if(pop.style.display !== 'none') { pop.style.display = 'none'; return; }
-  // the panel lives on <body> so no card overflow, hover or animation can clip or move it
-  if(pop.parentNode !== document.body) document.body.appendChild(pop);
-  renderPassengerCalendar();
-  pop.style.display = 'block';
-  placePassengerCalendar();
-}
-
-// layout position, ignoring hover transforms
+// layout position of an element, ignoring hover transforms
 function layoutBox(el) {
   let x = 0, y = 0, n = el;
   while(n) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
@@ -1625,70 +1646,124 @@ function layoutBox(el) {
   return {left: left, top: top, right: left + el.offsetWidth, bottom: top + el.offsetHeight};
 }
 
-function placePassengerCalendar() {
-  const pop = document.getElementById('passenger-cal-pop');
-  const btn = document.getElementById('passenger-date-btn');
-  if(!pop || !btn) return;
-  const r = layoutBox(btn);
-  const w = pop.offsetWidth, h = pop.offsetHeight;
-  let left = r.left;
-  if(left + w > window.innerWidth - 12) left = window.innerWidth - w - 12;
-  if(left < 12) left = 12;
-  let top = r.bottom + 4;
-  pop.style.maxHeight = '';
-  pop.style.overflowY = '';
-  const roomBelow = window.innerHeight - top - 12;
-  if(h > roomBelow) {
-    const roomAbove = r.top - 4 - 12;
-    if(h <= roomAbove) {
-      top = r.top - h - 4;
-    } else if(roomBelow >= 160) {
-      pop.style.maxHeight = roomBelow + 'px';
-      pop.style.overflowY = 'auto';
-    } else {
-      top = Math.max(12, window.innerHeight - h - 12);
-    }
+function createTripDateControl(cfg) {
+  const state = {month: null};
+  const byId = id => document.getElementById(id);
+  const isOpen = () => { const p = byId(cfg.pop); return !!p && p.style.display !== 'none'; };
+  const close = () => { const p = byId(cfg.pop); if(p) p.style.display = 'none'; };
+
+  function render() {
+    drawTripCalendar({
+      grid: cfg.grid,
+      title: cfg.title,
+      month: state.month || calDefaultMonth(),
+      pastPickable: true,
+      onPick: cfg.onPick
+    });
   }
-  pop.style.left = left + 'px';
-  pop.style.top = top + 'px';
+
+  function place() {
+    const pop = byId(cfg.pop), btn = byId(cfg.btn);
+    if(!pop || !btn || pop.style.display === 'none') return;
+    const r = layoutBox(btn);
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let left = r.left;
+    if(left + w > window.innerWidth - 12) left = window.innerWidth - w - 12;
+    if(left < 12) left = 12;
+    let top = r.bottom + 4;
+    pop.style.maxHeight = '';
+    pop.style.overflowY = '';
+    const roomBelow = window.innerHeight - top - 12;
+    if(h > roomBelow) {
+      const roomAbove = r.top - 4 - 12;
+      if(h <= roomAbove) {
+        top = r.top - h - 4;
+      } else if(roomBelow >= 160) {
+        pop.style.maxHeight = roomBelow + 'px';
+        pop.style.overflowY = 'auto';
+      } else {
+        top = Math.max(12, window.innerHeight - h - 12);
+      }
+    }
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function toggle() {
+    const pop = byId(cfg.pop), btn = byId(cfg.btn);
+    if(!pop || !btn) return;
+    if(pop.style.display !== 'none') { pop.style.display = 'none'; return; }
+    if(pop.parentNode !== document.body) document.body.appendChild(pop);
+    render();
+    pop.style.display = 'block';
+    place();
+  }
+
+  function shift(delta) {
+    const base = state.month || calDefaultMonth();
+    state.month = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+    render();
+  }
+
+  function owns(target) {
+    return !!(target.closest('#' + cfg.pop) || target.closest('#' + cfg.btn));
+  }
+
+  return {toggle: toggle, shift: shift, place: place, close: close, isOpen: isOpen, owns: owns};
 }
 
-function keepPassengerCalendarPlaced() {
-  const pop = document.getElementById('passenger-cal-pop');
-  const btn = document.getElementById('passenger-date-btn');
-  if(!pop || !btn || pop.style.display === 'none') return;
-  const r = layoutBox(btn);
-  if(r.bottom < 0 || r.top > window.innerHeight) { pop.style.display = 'none'; return; }
-  placePassengerCalendar();
-}
-window.addEventListener('scroll', keepPassengerCalendarPlaced, true);
-window.addEventListener('resize', keepPassengerCalendarPlaced);
-document.addEventListener('keydown', function(e) {
-  if(e.key !== 'Escape' && e.key !== 'Esc') return;
-  const pop = document.getElementById('passenger-cal-pop');
-  if(pop && pop.style.display !== 'none') pop.style.display = 'none';
-});
-document.addEventListener('click', function(e) {
-  const pop = document.getElementById('passenger-cal-pop');
-  if(!pop || pop.style.display === 'none') return;
-  if(e.target.closest('#passenger-cal-pop') || e.target.closest('#passenger-date-btn')) return;
-  pop.style.display = 'none';
+const passengerCal = createTripDateControl({
+  btn: 'passenger-date-btn', pop: 'passenger-cal-pop', grid: 'passenger-cal-grid', title: 'passenger-cal-title',
+  onPick: function(dateStr) { passengerSelectDate(dateStr); }
 });
 
-function renderPassengerCalendar() {
-  drawTripCalendar({
-    grid: 'passenger-cal-grid',
-    title: 'passenger-cal-title',
-    month: passengerCalMonth || passengerCalDefaultMonth(),
-    pastPickable: true,
-    onPick: passengerSelectDate
+const dashboardCal = createTripDateControl({
+  btn: 'dashboard-date-btn', pop: 'dashboard-cal-pop', grid: 'dashboard-cal-grid', title: 'dashboard-cal-title',
+  onPick: function(dateStr) { dashboardSelectDate(dateStr); }
+});
+
+const tripDateControls = [passengerCal, dashboardCal];
+
+function togglePassengerCalendar() { passengerCal.toggle(); }
+function passengerCalShift(delta) { passengerCal.shift(delta); }
+function toggleDashboardCalendar() { dashboardCal.toggle(); }
+function dashboardCalShift(delta) { dashboardCal.shift(delta); }
+
+// an open panel stays attached to its button while the page moves, and closes if the button leaves the screen
+function keepTripCalendarsPlaced() {
+  tripDateControls.forEach(function(c) {
+    if(!c.isOpen()) return;
+    const btn = document.getElementById(c === passengerCal ? 'passenger-date-btn' : 'dashboard-date-btn');
+    if(!btn) return;
+    const r = layoutBox(btn);
+    if(r.bottom < 0 || r.top > window.innerHeight) { c.close(); return; }
+    c.place();
   });
 }
+window.addEventListener('scroll', keepTripCalendarsPlaced, true);
+window.addEventListener('resize', keepTripCalendarsPlaced);
+document.addEventListener('keydown', function(e) {
+  if(e.key !== 'Escape' && e.key !== 'Esc') return;
+  tripDateControls.forEach(function(c) { c.close(); });
+});
+document.addEventListener('click', function(e) {
+  tripDateControls.forEach(function(c) {
+    if(c.isOpen() && !c.owns(e.target)) c.close();
+  });
+});
 
-function passengerCalShift(delta) {
-  const base = passengerCalMonth || passengerCalDefaultMonth();
-  passengerCalMonth = new Date(base.getFullYear(), base.getMonth() + delta, 1);
-  renderPassengerCalendar();
+function updateDashboardDateLabel() {
+  const label = document.getElementById('dashboard-date-label');
+  if(!label) return;
+  const trip = dashboardDate ? passengerTrip(dashboardDate) : null;
+  label.textContent = dashboardDate ? formatDateDisplay(dashboardDate) + (trip && trip.time ? ' - ' + trip.time : '') : 'Select a trip';
+}
+
+function dashboardSelectDate(dateStr) {
+  dashboardDate = dateStr;
+  dashboardCal.close();
+  updateDashboardDateLabel();
+  loadDashboard();
 }
 
 function updatePassengerDateLabel() {
