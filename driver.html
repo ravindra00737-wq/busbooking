@@ -1029,6 +1029,9 @@ tbody tr:nth-child(even):hover {
 .date-ctl{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .date-ctl-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;font-size:0.9rem;background:#fff;border:1.5px solid var(--border-strong);color:var(--brand-dark);}
 .date-ctl-btn:hover{background:var(--brand-50);border-color:var(--brand);}
+.driver-ctl{display:inline-flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:700;color:var(--brand-dark);white-space:nowrap;}
+.driver-ctl input{width:210px;padding:11px 12px;font-size:0.9rem;font-weight:500;background:#fff;}
+@media(max-width:520px){ .driver-ctl{width:100%;} .driver-ctl input{flex:1;width:auto;} }
 .date-ctl-pop{position:fixed;top:0;left:0;z-index:900;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);padding:14px;width:min(340px,calc(100vw - 24px));}
 .date-ctl-pop .calendar-header{margin-bottom:8px;gap:8px;}
 .date-ctl-pop .calendar-header h3{font-size:1rem;}
@@ -1203,6 +1206,7 @@ tbody tr:nth-child(even):hover {
             📅 <span id="passenger-date-label">Select a trip</span>
           </button>
           <button type="button" class="btn btn-primary" id="passenger-pdf-btn" onclick="downloadPassengerListPDF()" disabled>⬇ Download PDF</button>
+          <label class="driver-ctl" for="passenger-driver-name"><span>Driver</span><input type="text" id="passenger-driver-name" placeholder="Name for the sheet" autocomplete="off" oninput="saveSheetDriverName()"></label>
           <div class="date-ctl-pop" id="passenger-cal-pop" style="display:none;">
             <div class="calendar-header">
               <button type="button" class="cal-nav-btn" onclick="passengerCalShift(-1)" aria-label="Previous month">‹</button>
@@ -1268,6 +1272,7 @@ let html5QrCode = null;
 let isScannerRunning = false;
 
 document.addEventListener('DOMContentLoaded', () => {
+  restoreSheetDriverName();
   loadAllData();
 });
 
@@ -1838,8 +1843,30 @@ function sheetBand() {
     </div>`;
 }
 
+// the driver written on the sheet: whatever is typed in the Driver box next to the download
+// button, remembered on this device so it does not have to be typed again. Blank prints a blank line.
+const SHEET_DRIVER_KEY = 'driverSheetDriverName';
+
+function sheetDriverName() {
+  const input = document.getElementById('passenger-driver-name');
+  return input ? input.value.trim() : '';
+}
+
+function saveSheetDriverName() {
+  try { localStorage.setItem(SHEET_DRIVER_KEY, sheetDriverName()); } catch(e) {}
+}
+
+function restoreSheetDriverName() {
+  const input = document.getElementById('passenger-driver-name');
+  if(!input) return;
+  try {
+    const saved = localStorage.getItem(SHEET_DRIVER_KEY);
+    if(saved) input.value = saved;
+  } catch(e) {}
+}
+
 function sheetMeta(dateStr, trip) {
-  const driver = (currentDriver && currentDriver.name) ? currentDriver.name : '';
+  const driver = sheetDriverName();
   return `<div class="meta">
       <div class="f"><span>Date:</span><span class="line"><span class="v">${sheetEsc(formatDateDisplay(dateStr))}</span></span></div>
       <div class="f"><span>Time:</span><span class="line"><span class="v">${sheetEsc(trip.time || '')}</span></span></div>
@@ -1849,7 +1876,7 @@ function sheetMeta(dateStr, trip) {
 
 function sheetSign() {
   return `<div class="sign">
-      <div class="hr">HR Department / Transportation In-charge</div>
+      <div class="hr">Transportation Manager (HR Department)</div>
       <div class="r"><div class="f"><span>Name:</span><span class="line"></span></div></div>
       <div class="r"><div class="f"><span>Signature:</span><span class="line"></span></div><div class="f"><span>Date:</span><span class="line" style="min-width:34mm;"></span></div></div>
     </div>`;
@@ -1891,6 +1918,7 @@ function downloadPassengerListPDF() {
     showAlert('Pick a trip date first', 'warning');
     return;
   }
+  saveSheetDriverName();
   buildPassengerSheet(passengerDate);
   window.print();
 }
