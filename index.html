@@ -611,6 +611,123 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
   .btn:active{animation:pulse-touch 0.25s ease;}
   .calendar-day:active:not(.disabled) .date-box{animation:pulse-touch 0.25s ease;}
 }
+
+/* ===== Admin: Book on behalf (trip date -> seat -> employee -> confirm) ===== */
+#book-on-behalf-modal .modal-content{max-width:720px;}
+.behalf-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.behalf-head h2{color:var(--brand);font-size:1.25rem;margin:0;padding:0;border:none;display:block;}
+.behalf-head h2::after{display:none;}
+.behalf-close{margin-left:auto;background:transparent;border:none;font-size:1.3rem;line-height:1;color:var(--text-muted);cursor:pointer;padding:6px 10px;border-radius:8px;font-family:inherit;}
+.behalf-close:hover{background:var(--bg);color:var(--text);}
+.behalf-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.behalf-step{font-size:0.75rem;font-weight:700;color:var(--text-subtle);background:#fff;border:1.5px solid var(--border);padding:6px 12px;border-radius:999px;}
+.behalf-step.on{background:var(--brand-50);border-color:var(--brand);color:var(--brand-dark);}
+.behalf-step.done{background:#fff;border-color:var(--brand-100);color:var(--brand);}
+.behalf-arrow{color:var(--border-strong);font-size:0.8rem;}
+.behalf-panel-sub{color:var(--text-muted);font-size:0.88rem;margin-bottom:16px;}
+.behalf-trip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
+.behalf-trip-card{background:#fff;border:2px solid var(--border);border-radius:var(--radius-md);padding:16px;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.18s ease;}
+.behalf-trip-card:hover{border-color:var(--brand-light);box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.behalf-trip-day{font-size:1rem;font-weight:800;color:var(--text);}
+.behalf-trip-time{font-size:0.82rem;color:var(--text-muted);margin-top:2px;}
+.behalf-trip-seats{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;background:var(--brand-50);color:var(--brand-dark);border:1px solid var(--brand-100);padding:4px 10px;border-radius:999px;}
+.behalf-trip-seats.full{background:var(--danger-light);color:var(--danger-dark);border-color:#fca5a5;}
+.behalf-layout-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.behalf-back{background:none;border:none;color:var(--brand);font-weight:700;font-size:0.84rem;cursor:pointer;padding:0;font-family:inherit;}
+.behalf-back:hover{text-decoration:underline;}
+.behalf-trip-title{font-size:1.05rem;font-weight:800;color:var(--text);}
+.behalf-trip-title span{color:var(--text-muted);font-weight:600;font-size:0.9rem;}
+.behalf-count{margin-left:auto;font-size:0.76rem;font-weight:700;background:#fff;border:1.5px solid var(--border);color:var(--text-muted);padding:5px 11px;border-radius:999px;white-space:nowrap;}
+.behalf-bus-wrap{background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);border:2px solid var(--border);border-radius:var(--radius-lg);padding:16px;}
+.behalf-bus{max-width:460px;margin:0 auto;background:#fff;padding:16px;border-radius:var(--radius-md);box-shadow:var(--shadow-lg);border:1px solid var(--border);}
+.behalf-bus .seats-grid{gap:10px;max-width:none;}
+.behalf-bus .seat{padding:8px 4px;min-height:58px;}
+.behalf-bus .seat-number{font-size:1rem;}
+.behalf-bus .seat-label{font-size:0.58rem;margin-top:3px;}
+.behalf-bus .legend{margin-top:16px;padding-top:14px;gap:16px;}
+.behalf-bus .legend-item{font-size:0.76rem;gap:7px;}
+.behalf-bus .legend-box{width:20px;height:20px;border-radius:6px;}
+.seat.behalf-booked{opacity:1;background:var(--danger-light);border:2.5px solid var(--danger);cursor:default;}
+.seat.behalf-booked:hover{transform:none;box-shadow:none;}
+.seat.behalf-selected{background:var(--gradient-brand);color:#fff;border:2.5px solid var(--brand-dark);box-shadow:0 8px 20px -4px rgba(15,118,110,0.6);}
+.seat-name{font-size:0.6rem;font-weight:700;color:#991b1b;line-height:1.15;margin-top:2px;max-width:100%;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.behalf-hint{text-align:center;color:var(--text-muted);font-size:0.85rem;margin-top:12px;}
+.behalf-seat-chip{background:var(--brand-50);border:1px solid var(--brand-100);color:var(--brand-dark);font-size:0.8rem;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap;margin-left:auto;}
+.behalf-search{width:100%;padding:13px 15px;border:2px solid var(--border);border-radius:var(--radius);font-size:0.95rem;font-family:inherit;outline:none;background:#fff;color:var(--text);}
+.behalf-search:focus{border-color:var(--brand-light);box-shadow:0 0 0 3px rgba(20,184,166,0.15);}
+.behalf-result-count{font-size:0.72rem;font-weight:700;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.05em;margin:12px 0 8px;}
+.behalf-results{border:1px solid var(--border);border-radius:var(--radius);overflow-y:auto;max-height:290px;}
+.behalf-result{display:flex;align-items:center;gap:11px;padding:11px 13px;cursor:pointer;border-bottom:1px solid var(--border);background:#fff;transition:background 0.12s ease;}
+.behalf-result:last-child{border-bottom:none;}
+.behalf-result:hover{background:var(--brand-50);}
+.behalf-avatar{width:34px;height:34px;border-radius:50%;background:var(--brand-100);color:var(--brand-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.76rem;flex-shrink:0;}
+.behalf-result-name{font-weight:700;font-size:0.9rem;}
+.behalf-result-meta{font-size:0.76rem;color:var(--text-muted);}
+.behalf-no-results{padding:20px;text-align:center;color:var(--text-subtle);font-size:0.86rem;}
+.behalf-summary{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;}
+.behalf-summary-row{display:flex;padding:11px 14px;border-bottom:1px solid var(--border);font-size:0.9rem;}
+.behalf-summary-row:last-child{border-bottom:none;}
+.behalf-summary-row label{width:100px;color:var(--text-muted);font-weight:600;flex-shrink:0;margin:0;font-size:0.85rem;}
+.behalf-summary-row strong{font-weight:700;}
+.behalf-warn{background:var(--warning-light);border:1.5px solid var(--warning);color:#92400e;padding:12px 14px;border-radius:var(--radius);font-size:0.85rem;font-weight:600;margin-bottom:12px;}
+.behalf-banner{background:var(--success-light);border:1.5px solid var(--success);color:#065f46;padding:12px 14px;border-radius:var(--radius);font-size:0.88rem;font-weight:600;margin-bottom:14px;}
+.behalf-banner.error{background:var(--warning-light);border-color:var(--warning);color:#92400e;}
+@media (max-width:520px){
+  #book-on-behalf-modal .modal-content{padding:20px;}
+  .behalf-bus-wrap{padding:10px;}
+  .behalf-bus{padding:10px;}
+  .behalf-bus .seats-grid{gap:7px;}
+  .behalf-bus .seat{min-height:52px;padding:6px 3px;}
+  .seat-name{font-size:0.54rem;}
+  .behalf-trip-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* ===== All Bookings: trip calendar + list / bus layout tabs ===== */
+.adm-head-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:20px;}
+.adm-cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;max-width:780px;}
+.adm-cal-title{font-size:1rem;font-weight:800;color:var(--text);}
+.adm-cal-nav{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--brand);font-size:1.1rem;font-weight:800;cursor:pointer;font-family:inherit;line-height:1;padding:0;}
+.adm-cal-nav:hover{background:var(--brand-50);border-color:var(--brand-light);}
+.adm-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:780px;}
+.adm-cal-dow{text-align:center;font-size:0.72rem;font-weight:800;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.05em;padding:4px 0;}
+.adm-cal-cell{border:1.5px solid var(--border);border-radius:12px;background:#fff;padding:9px 4px;text-align:center;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.adm-cal-cell.empty{border:none;background:transparent;}
+.adm-cal-cell.trip{background:var(--brand-50);border-color:var(--brand-light);cursor:pointer;}
+.adm-cal-cell.trip:hover{background:var(--brand-100);box-shadow:var(--shadow-md);}
+.adm-cal-cell.sel{background:var(--gradient-brand);border-color:var(--brand-dark);color:#fff;box-shadow:0 8px 20px -6px rgba(15,118,110,0.6);}
+.adm-cal-day{font-weight:800;font-size:0.95rem;}
+.adm-cal-day.off{color:var(--text-subtle);font-weight:600;}
+.adm-cal-free{font-size:0.62rem;font-weight:700;color:var(--brand-dark);line-height:1.1;}
+.adm-cal-cell.sel .adm-cal-free{color:#fff;}
+.adm-cal-cell.full .adm-cal-free{color:var(--danger-dark);}
+.adm-cal-legend{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);margin-top:12px;max-width:780px;}
+.adm-dot{width:14px;height:14px;border-radius:5px;background:var(--brand-50);border:1.5px solid var(--brand-light);display:inline-block;}
+.adm-selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 0;padding:12px 14px;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:var(--radius);}
+.adm-selbar-date{font-weight:800;color:var(--brand-dark);font-size:0.95rem;}
+.adm-selbar-meta{color:var(--text-muted);font-size:0.82rem;font-weight:600;}
+.adm-clear{margin-left:auto;background:#fff;border:1.5px solid var(--brand-100);color:var(--brand-dark);border-radius:999px;padding:6px 12px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:inherit;}
+.adm-clear:hover{background:var(--brand-100);}
+.adm-tabs{display:flex;gap:8px;margin:16px 0 14px;flex-wrap:wrap;}
+.adm-tab{background:#fff;border:1.5px solid var(--border);border-radius:999px;padding:9px 16px;font-size:0.85rem;font-weight:700;color:var(--text-muted);cursor:pointer;font-family:inherit;}
+.adm-tab:hover{border-color:var(--brand-light);color:var(--brand-dark);}
+.adm-tab.active{background:var(--gradient-brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 14px -4px rgba(15,118,110,0.5);}
+.adm-empty{text-align:center;color:var(--text-subtle);padding:32px;font-size:0.88rem;}
+.adm-seat-wrap{background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);border:2px solid var(--border);border-radius:var(--radius-lg);padding:20px;}
+#admin-seat-grid .seat{padding:10px 4px;min-height:58px;}
+#admin-seat-grid .seat-number{font-size:1.05rem;}
+#admin-seat-grid .seat-label{font-size:0.58rem;margin-top:3px;}
+#admin-seat-grid .seat-name{font-size:0.62rem;}
+@media (max-width:520px){
+  .adm-cal-cell{min-height:50px;padding:6px 2px;}
+  .adm-cal-free{font-size:0.56rem;}
+  .adm-cal{gap:5px;}
+  .adm-cal-day{font-size:0.85rem;}
+  .adm-seat-wrap{padding:10px;}
+  #admin-seat-grid{gap:7px;}
+  #admin-seat-grid .seat{min-height:52px;padding:7px 3px;}
+  #admin-seat-grid .seat-label{font-size:0.52rem;}
+  #admin-seat-grid .seat-name{font-size:0.56rem;}
+}
 </style>
 </head>
 <body>
@@ -916,17 +1033,40 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
   <div id="tab-admin-bookings" class="tab-content">
     <div class="card">
       <h2>📋 All Bookings</h2>
-      <div style="margin-bottom:20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+      <div class="adm-head-row">
         <button class="btn btn-primary" onclick="showBookOnBehalfModal()">➕ Book on Behalf</button>
-        <select id="booking-date-filter" onchange="loadAdminBookings()" style="max-width:280px;margin-left:auto;">
-          <option value="all">All Dates</option>
-        </select>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Employee</th><th>Department</th><th>Date</th><th>Seat</th><th>Mobile</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="admin-bookings-tbody"></tbody>
-        </table>
+
+      <div class="adm-cal-head">
+        <button type="button" class="adm-cal-nav" onclick="adminCalShift(-1)">‹</button>
+        <div class="adm-cal-title" id="admin-cal-title"></div>
+        <button type="button" class="adm-cal-nav" onclick="adminCalShift(1)">›</button>
+      </div>
+      <div class="adm-cal" id="admin-cal-grid"></div>
+      <div class="adm-cal-legend"><span class="adm-dot"></span> Trip date — tap to open</div>
+
+      <div class="adm-selbar">
+        <div class="adm-selbar-date" id="admin-selbar-date">All dates</div>
+        <div class="adm-selbar-meta" id="admin-selbar-meta"></div>
+        <button type="button" class="adm-clear" onclick="adminClearBookingDate()">✕ Show all dates</button>
+      </div>
+
+      <div class="adm-tabs">
+        <button type="button" class="adm-tab active" id="adm-tab-list" onclick="adminBookingsTab('list')">👥 Employee List</button>
+        <button type="button" class="adm-tab" id="adm-tab-seats" onclick="adminBookingsTab('seats')">💺 Bus Seat Layout</button>
+      </div>
+
+      <div id="adm-pane-list">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Employee</th><th>Department</th><th>Date</th><th>Seat</th><th>Mobile</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-pane-seats" style="display:none;">
+        <div id="admin-seat-view"></div>
       </div>
     </div>
   </div>
@@ -1019,12 +1159,69 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
 
 <div id="book-on-behalf-modal" class="modal">
   <div class="modal-content">
-    <h2 style="color:var(--brand);margin-bottom:22px;">➕ Book on Behalf of Employee</h2>
-    <div class="form-group"><label>Select Employee</label><select id="behalf-employee"></select></div>
-    <div class="form-group"><label>Select Trip Date</label><select id="behalf-trip"></select></div>
-    <div class="form-group"><label>Select Seat (1-22)</label><select id="behalf-seat"></select></div>
-    <button class="btn btn-success btn-full" onclick="confirmBookOnBehalf()">✅ Confirm Booking</button>
-    <button class="btn btn-outline btn-full" onclick="closeModal('book-on-behalf-modal')" style="margin-top:12px;">Cancel</button>
+    <div class="behalf-head">
+      <h2>➕ Book on Behalf of Employee</h2>
+      <button type="button" class="behalf-close" onclick="closeBehalfFlow()" title="Close">✕</button>
+    </div>
+    <div class="behalf-steps">
+      <span class="behalf-step" id="behalf-step-1">1 · Trip date</span>
+      <span class="behalf-arrow">›</span>
+      <span class="behalf-step" id="behalf-step-2">2 · Seat</span>
+      <span class="behalf-arrow">›</span>
+      <span class="behalf-step" id="behalf-step-3">3 · Employee</span>
+      <span class="behalf-arrow">›</span>
+      <span class="behalf-step" id="behalf-step-4">4 · Confirm</span>
+    </div>
+
+    <div id="behalf-panel-date" class="behalf-panel">
+      <p class="behalf-panel-sub">First pick the trip. Each date has its own seats.</p>
+      <div class="behalf-trip-grid" id="behalf-trip-grid"></div>
+    </div>
+
+    <div id="behalf-panel-seat" class="behalf-panel" style="display:none;">
+      <div id="behalf-banner" class="behalf-banner" style="display:none;"></div>
+      <div class="behalf-layout-head">
+        <button type="button" class="behalf-back" onclick="behalfBackToDates()">← Change date</button>
+        <div class="behalf-trip-title" id="behalf-trip-title"></div>
+        <div class="behalf-count" id="behalf-count"></div>
+      </div>
+      <div class="behalf-bus-wrap">
+        <div class="behalf-bus">
+          <div class="seats-grid" id="behalf-seats-grid"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-box available"></span> Available</div>
+            <div class="legend-item"><span class="legend-box booked"></span> Booked</div>
+            <div class="legend-item"><span class="legend-box selected"></span> Selected</div>
+          </div>
+        </div>
+      </div>
+      <p class="behalf-hint">Tap a green seat to book it for an employee.</p>
+    </div>
+
+    <div id="behalf-panel-employee" class="behalf-panel" style="display:none;">
+      <div class="behalf-layout-head">
+        <button type="button" class="behalf-back" onclick="behalfBackToSeats()">← Change seat</button>
+        <div class="behalf-trip-title">Find the employee</div>
+        <span class="behalf-seat-chip" id="behalf-seat-chip"></span>
+      </div>
+      <p class="behalf-panel-sub">Search by name or employee ID, then pick the person this seat is for.</p>
+      <input class="behalf-search" id="behalf-employee-search" type="text" placeholder="Search by name or employee ID" oninput="renderBehalfEmployeeResults()" autocomplete="off">
+      <div class="behalf-result-count" id="behalf-result-count"></div>
+      <div class="behalf-results" id="behalf-employee-results"></div>
+    </div>
+
+    <div id="behalf-panel-confirm" class="behalf-panel" style="display:none;">
+      <div class="behalf-layout-head">
+        <button type="button" class="behalf-back" onclick="behalfBackToSearch()">← Back to search</button>
+        <div class="behalf-trip-title">Confirm booking</div>
+        <span class="behalf-seat-chip" id="behalf-confirm-chip"></span>
+      </div>
+      <p class="behalf-panel-sub">Check the details, then confirm.</p>
+      <div id="behalf-confirm-warning" class="behalf-warn" style="display:none;"></div>
+      <div class="behalf-summary" id="behalf-confirm-summary"></div>
+      <button type="button" class="btn btn-success btn-full" id="behalf-confirm-btn" onclick="confirmBookOnBehalf()">✅ Confirm Booking</button>
+      <button type="button" class="btn btn-outline btn-full" onclick="closeBehalfFlow()" style="margin-top:10px;">Cancel</button>
+    </div>
   </div>
 </div>
 
@@ -2292,26 +2489,131 @@ function deleteUser(userId) {
   });
 }
 
+// ===== All Bookings: trip calendar, then employee list or bus layout =====
+let adminBookingDate = null;
+let adminBookingTab = 'list';
+let adminCalMonth = null; // null = follow the next upcoming trip until the admin changes month
+
+function adminCalDefaultMonth() {
+  const todayStr = getLocalDateStr(new Date());
+  const upcoming = trips.filter(t => t.date >= todayStr).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  const latest = trips.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  const base = (upcoming || latest || {}).date;
+  const d = base ? new Date(base + 'T00:00:00') : new Date();
+  if(isNaN(d.getTime())) return new Date();
+  return new Date(d.getFullYear(), d.getMonth(), 1);
+}
+
 function loadAdminBookings() {
-  const tbody = document.getElementById('admin-bookings-tbody');
-  const dateFilter = document.getElementById('booking-date-filter');
-  const uniqueDates = [...new Set(bookings.map(b => b.tripDate))].sort().reverse();
-  const currentValue = dateFilter.value;
-  dateFilter.innerHTML = '<option value="all">All Dates</option>';
-  uniqueDates.forEach(date => {
-    const option = document.createElement('option');
-    option.value = date;
-    option.textContent = formatDateDisplay(date);
-    dateFilter.appendChild(option);
+  renderAdminBookingCalendar();
+  renderAdminBookingBar();
+  renderAdminBookingsList();
+  renderAdminSeatView();
+}
+
+function adminCalShift(delta) {
+  const base = adminCalMonth || adminCalDefaultMonth();
+  adminCalMonth = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+  renderAdminBookingCalendar();
+}
+
+function adminTripBookingCount(dateStr) {
+  return bookings.filter(b => b.tripDate === dateStr && (b.status === 'booked' || b.status === 'boarded')).length;
+}
+
+function renderAdminBookingCalendar() {
+  const grid = document.getElementById('admin-cal-grid');
+  if(!grid) return;
+  const month = adminCalMonth || adminCalDefaultMonth();
+  const titleEl = document.getElementById('admin-cal-title');
+  if(titleEl) titleEl.textContent = month.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
+  grid.innerHTML = '';
+  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'adm-cal-dow';
+    el.textContent = d;
+    grid.appendChild(el);
   });
-  if (uniqueDates.includes(currentValue) || currentValue === 'all') dateFilter.value = currentValue;
-  let filteredBookings = bookings;
-  if (dateFilter.value !== 'all') filteredBookings = bookings.filter(b => b.tripDate === dateFilter.value);
-  if(filteredBookings.length === 0) {
+  const first = new Date(month.getFullYear(), month.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7; // Monday-first
+  for(let i = 0; i < offset; i++) {
+    const el = document.createElement('div');
+    el.className = 'adm-cal-cell empty';
+    grid.appendChild(el);
+  }
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  for(let day = 1; day <= days; day++) {
+    const dateStr = month.getFullYear() + '-' + String(month.getMonth() + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    const trip = trips.find(t => t.date === dateStr);
+    const cell = document.createElement('div');
+    cell.className = 'adm-cal-cell';
+    if(trip) {
+      const count = adminTripBookingCount(dateStr);
+      const isFull = count >= 22;
+      cell.classList.add('trip');
+      if(isFull) cell.classList.add('full');
+      if(adminBookingDate === dateStr) cell.classList.add('sel');
+      cell.innerHTML = `<div class="adm-cal-day">${day}</div><div class="adm-cal-free">${isFull ? 'Full' : (22 - count) + ' free'}</div>`;
+      cell.title = behalfTripDay(dateStr) + ' · ' + (trip.time || '');
+      cell.onclick = () => adminSelectBookingDate(dateStr);
+    } else {
+      cell.innerHTML = `<div class="adm-cal-day off">${day}</div>`;
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function renderAdminBookingBar() {
+  const dateEl = document.getElementById('admin-selbar-date');
+  const metaEl = document.getElementById('admin-selbar-meta');
+  if(!dateEl || !metaEl) return;
+  if(adminBookingDate) {
+    const trip = trips.find(t => t.date === adminBookingDate) || {};
+    dateEl.textContent = behalfTripDay(adminBookingDate);
+    metaEl.textContent = (trip.time ? trip.time + ' · ' : '') + adminTripBookingCount(adminBookingDate) + ' of 22 seats booked';
+  } else {
+    dateEl.textContent = 'All dates';
+    metaEl.textContent = 'Pick a trip date above to filter';
+  }
+  const seatTab = document.getElementById('adm-tab-seats');
+  if(seatTab) seatTab.style.opacity = adminBookingDate ? '1' : '0.55';
+}
+
+function adminSelectBookingDate(dateStr) {
+  adminBookingDate = dateStr;
+  loadAdminBookings();
+}
+
+function adminClearBookingDate() {
+  adminBookingDate = null;
+  loadAdminBookings();
+}
+
+function adminBookingsTab(which) {
+  adminBookingTab = which;
+  const listBtn = document.getElementById('adm-tab-list');
+  const seatBtn = document.getElementById('adm-tab-seats');
+  if(listBtn) listBtn.classList.toggle('active', which === 'list');
+  if(seatBtn) seatBtn.classList.toggle('active', which === 'seats');
+  const listPane = document.getElementById('adm-pane-list');
+  const seatPane = document.getElementById('adm-pane-seats');
+  if(listPane) listPane.style.display = (which === 'list') ? 'block' : 'none';
+  if(seatPane) seatPane.style.display = (which === 'seats') ? 'block' : 'none';
+  renderAdminBookingsList();
+  renderAdminSeatView();
+}
+
+function renderAdminBookingsList() {
+  const tbody = document.getElementById('admin-bookings-tbody');
+  if(!tbody) return;
+  const rows = bookings
+    .filter(b => !adminBookingDate || b.tripDate === adminBookingDate)
+    .sort((a, b) => (a.tripDate === b.tripDate) ? ((a.seatNumber || 0) - (b.seatNumber || 0)) : String(a.tripDate).localeCompare(String(b.tripDate)));
+  if(rows.length === 0) {
     tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-subtle);padding:36px;">No bookings found</td></tr>';
     return;
   }
-  tbody.innerHTML = filteredBookings.map(b => {
+  tbody.innerHTML = rows.map(b => {
     const isAdditional = b.relation && b.relation !== 'Self';
     return `
       <tr>
@@ -2336,6 +2638,63 @@ function loadAdminBookings() {
   }).join('');
 }
 
+// Bus layout for the selected date, view only: no tapping to book.
+function renderAdminSeatView() {
+  const box = document.getElementById('admin-seat-view');
+  if(!box) return;
+  if(!adminBookingDate) {
+    box.innerHTML = '<div class="adm-empty">Pick a trip date on the calendar to see the bus layout.</div>';
+    return;
+  }
+  const trip = trips.find(t => t.date === adminBookingDate) || {};
+  const tripBookings = behalfBookingsFor(adminBookingDate);
+  const dayAvailability = seatAvailability[adminBookingDate] || {};
+  box.innerHTML = `
+    <div class="adm-seat-wrap">
+    <div class="bus-layout">
+      <div class="seats-grid" id="admin-seat-grid"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-box available"></span> Available</div>
+        <div class="legend-item"><span class="legend-box booked"></span> Booked</div>
+      </div>
+    </div>
+    </div>
+    <p style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-top:12px;">View only. To book a seat, use “Book on Behalf”.</p>
+  `;
+  const grid = document.getElementById('admin-seat-grid');
+  BEHALF_SEAT_LAYOUT.forEach(row => {
+    row.forEach(cell => {
+      if(cell === 'driver') {
+        const d = document.createElement('div');
+        d.className = 'seat-driver';
+        d.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21"/><path d="M9.6 11.2 3.2 9.8"/><path d="M14.4 11.2l6.4-1.4"/></svg>`;
+        grid.appendChild(d);
+      } else if(cell === null) {
+        const e = document.createElement('div');
+        e.className = 'seat-empty';
+        grid.appendChild(e);
+      } else {
+        const seat = document.createElement('div');
+        seat.className = 'seat';
+        const booking = tripBookings.find(b => b.seatNumber === cell);
+        if(booking) {
+          seat.classList.add('booked', 'behalf-booked');
+          seat.title = behalfSeatTitle(booking, cell);
+          seat.innerHTML = `<div class="seat-number">${cell}</div><div class="seat-name">${behalfEsc(behalfBookerName(booking))}</div>`;
+        } else if(dayAvailability[cell] === false) {
+          seat.classList.add('booked', 'behalf-booked');
+          seat.title = 'Seat ' + cell + ' is switched off for this date';
+          seat.innerHTML = `<div class="seat-number">${cell}</div><div class="seat-name">Unavailable</div>`;
+        } else {
+          seat.classList.add('available');
+          seat.innerHTML = `<div class="seat-number">${cell}</div><div class="seat-label">Available</div>`;
+        }
+        grid.appendChild(seat);
+      }
+    });
+  });
+}
+
 function cancelBooking(bookingId) {
   if(!confirm('Cancel this booking?')) return;
   db.ref('bus/bookings/' + bookingId).update({status: 'cancelled'}).then(() => showAlert('Booking cancelled', 'success'));
@@ -2346,36 +2705,352 @@ function deleteBooking(bookingId) {
   db.ref('bus/bookings/' + bookingId).remove().then(() => showAlert('Booking deleted permanently', 'success'));
 }
 
+// ===== Admin: Book on behalf — trip date, seat on the layout, employee search, confirm =====
+let behalfTripDate = null;
+let behalfSeatNumber = null;
+let behalfEmployeeId = null;
+
+// Same seat layout the employee seat map uses.
+const BEHALF_SEAT_LAYOUT = [
+  ['driver', null, null, 1],
+  [2, 3, null, 4],
+  [5, 6, null, null],
+  [7, 8, null, 9],
+  [10, 11, null, 12],
+  [13, 14, null, 15],
+  [16, 17, null, 18],
+  [19, 20, 21, 22]
+];
+
+function behalfEsc(text) {
+  return String(text == null ? '' : text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function behalfTripDay(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  if(isNaN(d.getTime())) return formatDateDisplay(dateStr);
+  return d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+}
+function behalfTripShort(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  if(isNaN(d.getTime())) return formatDateDisplay(dateStr);
+  return d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+}
+function behalfInitials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
+}
+function behalfBookingsFor(dateStr) {
+  return bookings.filter(b => b.tripDate === dateStr && (b.status === 'booked' || b.status === 'boarded'));
+}
+function behalfSeatBooking(dateStr, seatNum) {
+  return behalfBookingsFor(dateStr).find(b => b.seatNumber === seatNum) || null;
+}
+function behalfBookerName(b) {
+  if(!b) return 'Booked';
+  if(b.bookedBy === 'admin') return b.name || b.bookedByEmployeeName || 'Booked';
+  return b.bookedByEmployeeName || b.name || 'Booked';
+}
+function behalfSeatTitle(b, seatNum) {
+  if(!b) return 'Seat ' + seatNum;
+  const who = behalfBookerName(b);
+  const extra = (b.relation && b.relation !== 'Self' && b.name && b.name !== who) ? ' for ' + b.name + ' (' + b.relation + ')' : '';
+  const emp = b.employeeId ? ' · ' + b.employeeId : '';
+  return 'Seat ' + seatNum + ' — ' + who + emp + extra;
+}
+function setBehalfStep(n) {
+  for(let i = 1; i <= 4; i++) {
+    const el = document.getElementById('behalf-step-' + i);
+    if(!el) continue;
+    el.classList.remove('on', 'done');
+    if(i < n) el.classList.add('done');
+    if(i === n) el.classList.add('on');
+  }
+}
+function showBehalfPanel(which) {
+  ['date', 'seat', 'employee', 'confirm'].forEach(p => {
+    const el = document.getElementById('behalf-panel-' + p);
+    if(el) el.style.display = (p === which) ? 'block' : 'none';
+  });
+}
+function behalfBanner(msg, isError) {
+  const el = document.getElementById('behalf-banner');
+  if(!el) return;
+  if(!msg) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.className = 'behalf-banner' + (isError ? ' error' : '');
+  el.innerHTML = msg;
+  el.style.display = 'block';
+}
+
 function showBookOnBehalfModal() {
-  const empSelect = document.getElementById('behalf-employee');
-  empSelect.innerHTML = users.filter(u => u.status !== 'inactive').map(u => `<option value="${u.id}">${u.name} (${u.employeeId})</option>`).join('');
-  const tripSelect = document.getElementById('behalf-trip');
-  tripSelect.innerHTML = trips.map(t => `<option value="${t.date}">${formatDateDisplay(t.date)} - ${t.time}</option>`).join('');
-  const seatSelect = document.getElementById('behalf-seat');
-  seatSelect.innerHTML = '';
-  for(let i = 1; i <= 22; i++) seatSelect.innerHTML += `<option value="${i}">Seat ${i}</option>`;
+  behalfTripDate = null;
+  behalfSeatNumber = null;
+  behalfEmployeeId = null;
+  behalfBanner('');
+  renderBehalfTrips();
+  showBehalfPanel('date');
+  setBehalfStep(1);
   document.getElementById('book-on-behalf-modal').classList.add('active');
 }
 
+function closeBehalfFlow() {
+  document.getElementById('book-on-behalf-modal').classList.remove('active');
+  behalfTripDate = null;
+  behalfSeatNumber = null;
+  behalfEmployeeId = null;
+}
+
+// Step 1: trip date
+function renderBehalfTrips() {
+  const grid = document.getElementById('behalf-trip-grid');
+  const list = trips.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if(!list.length) {
+    grid.innerHTML = '<div class="behalf-no-results">No trips have been added yet. Add a trip first, then come back.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(t => {
+    const count = behalfBookingsFor(t.date).length;
+    const isFull = count >= 22;
+    const route = t.route ? ' · ' + behalfEsc(t.route) : '';
+    return `<button type="button" class="behalf-trip-card" data-date="${behalfEsc(t.date)}">
+      <div class="behalf-trip-day">${behalfEsc(behalfTripDay(t.date))}</div>
+      <div class="behalf-trip-time">${behalfEsc(t.time || '')}${route}</div>
+      <div class="behalf-trip-seats${isFull ? ' full' : ''}">${isFull ? 'Bus full' : (22 - count) + ' seats free'}</div>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('.behalf-trip-card').forEach(el => {
+    el.onclick = () => behalfSelectDate(el.getAttribute('data-date'));
+  });
+}
+
+function behalfSelectDate(dateStr) {
+  behalfTripDate = dateStr;
+  behalfSeatNumber = null;
+  behalfEmployeeId = null;
+  behalfBanner('');
+  renderBehalfSeatLayout();
+  showBehalfPanel('seat');
+  setBehalfStep(2);
+}
+
+function behalfBackToDates() {
+  behalfTripDate = null;
+  behalfSeatNumber = null;
+  behalfEmployeeId = null;
+  renderBehalfTrips();
+  showBehalfPanel('date');
+  setBehalfStep(1);
+}
+
+// Step 2: the bus layout, with the booker's name on every booked seat
+function renderBehalfSeatLayout() {
+  if(!behalfTripDate) return;
+  const trip = trips.find(t => t.date === behalfTripDate) || {};
+  const tripBookings = behalfBookingsFor(behalfTripDate);
+  const dayAvailability = seatAvailability[behalfTripDate] || {};
+  const grid = document.getElementById('behalf-seats-grid');
+  document.getElementById('behalf-trip-title').innerHTML =
+    `${behalfEsc(behalfTripDay(behalfTripDate))} <span>· ${behalfEsc(trip.time || '')}</span>`;
+  document.getElementById('behalf-count').innerText = `${tripBookings.length} of 22 seats booked`;
+  const driverSVG = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21"/><path d="M9.6 11.2 3.2 9.8"/><path d="M14.4 11.2l6.4-1.4"/></svg>`;
+  grid.innerHTML = '';
+  BEHALF_SEAT_LAYOUT.forEach(row => {
+    row.forEach(cell => {
+      if(cell === 'driver') {
+        const d = document.createElement('div');
+        d.className = 'seat-driver';
+        d.innerHTML = driverSVG;
+        grid.appendChild(d);
+      } else if(cell === null) {
+        const e = document.createElement('div');
+        e.className = 'seat-empty';
+        grid.appendChild(e);
+      } else {
+        const seatNum = cell;
+        const seat = document.createElement('div');
+        seat.className = 'seat';
+        const booking = behalfSeatBooking(behalfTripDate, seatNum);
+        const isUnavailable = dayAvailability[seatNum] === false;
+        if(booking) {
+          seat.classList.add('booked', 'behalf-booked');
+          seat.title = behalfSeatTitle(booking, seatNum);
+          seat.innerHTML = `<div class="seat-number">${seatNum}</div><div class="seat-name">${behalfEsc(behalfBookerName(booking))}</div>`;
+        } else if(isUnavailable) {
+          seat.classList.add('booked', 'behalf-booked');
+          seat.title = 'Seat ' + seatNum + ' is switched off for this date';
+          seat.innerHTML = `<div class="seat-number">${seatNum}</div><div class="seat-name">Unavailable</div>`;
+        } else {
+          seat.classList.add('available');
+          seat.onclick = () => behalfSelectSeat(seatNum);
+          if(behalfSeatNumber === seatNum) {
+            seat.classList.remove('available');
+            seat.classList.add('behalf-selected');
+            seat.innerHTML = `<div class="seat-number">${seatNum}</div><div class="seat-label">Selected</div>`;
+          } else {
+            seat.innerHTML = `<div class="seat-number">${seatNum}</div><div class="seat-label">Available</div>`;
+          }
+        }
+        grid.appendChild(seat);
+      }
+    });
+  });
+}
+
+function behalfSelectSeat(seatNum) {
+  behalfSeatNumber = seatNum;
+  behalfEmployeeId = null;
+  renderBehalfSeatLayout();
+  behalfOpenEmployeeSearch();
+}
+
+function behalfBackToSeats() {
+  behalfSeatNumber = null;
+  behalfEmployeeId = null;
+  renderBehalfSeatLayout();
+  showBehalfPanel('seat');
+  setBehalfStep(2);
+}
+
+// Step 3: search the employee list by name or ID
+function behalfOpenEmployeeSearch() {
+  document.getElementById('behalf-seat-chip').innerText = 'Seat ' + behalfSeatNumber + ' · ' + behalfTripShort(behalfTripDate);
+  document.getElementById('behalf-employee-search').value = '';
+  renderBehalfEmployeeResults();
+  showBehalfPanel('employee');
+  setBehalfStep(3);
+  setTimeout(() => {
+    const input = document.getElementById('behalf-employee-search');
+    if(input) input.focus();
+  }, 60);
+}
+
+function renderBehalfEmployeeResults() {
+  const q = (document.getElementById('behalf-employee-search').value || '').trim().toLowerCase();
+  const pool = users.filter(u => u.status !== 'inactive');
+  const matches = pool.filter(u => {
+    if(!q) return true;
+    return String(u.name || '').toLowerCase().includes(q)
+      || String(u.employeeId || '').toLowerCase().includes(q)
+      || String(u.department || '').toLowerCase().includes(q);
+  }).slice(0, 60);
+  document.getElementById('behalf-result-count').innerText =
+    matches.length + (matches.length === 1 ? ' employee' : ' employees');
+  const box = document.getElementById('behalf-employee-results');
+  if(!matches.length) {
+    box.innerHTML = '<div class="behalf-no-results">No employee matches that name or ID.</div>';
+    return;
+  }
+  box.innerHTML = matches.map(u => `
+    <div class="behalf-result" data-user-id="${behalfEsc(u.id)}">
+      <div class="behalf-avatar">${behalfEsc(behalfInitials(u.name))}</div>
+      <div>
+        <div class="behalf-result-name">${behalfEsc(u.name)}</div>
+        <div class="behalf-result-meta">${behalfEsc(u.employeeId || '')}${u.department ? ' · ' + behalfEsc(u.department) : ''}</div>
+      </div>
+    </div>
+  `).join('');
+  box.querySelectorAll('.behalf-result').forEach(el => {
+    el.onclick = () => behalfPickEmployee(el.getAttribute('data-user-id'));
+  });
+}
+
+// Step 4: confirm
+function behalfPickEmployee(userId) {
+  const user = users.find(u => u.id === userId);
+  if(!user) return;
+  behalfEmployeeId = userId;
+  const trip = trips.find(t => t.date === behalfTripDate) || {};
+  const existing = bookings.find(b =>
+    b.userId === userId && b.tripDate === behalfTripDate && (b.status === 'booked' || b.status === 'boarded'));
+  document.getElementById('behalf-confirm-chip').innerText =
+    'Seat ' + behalfSeatNumber + ' · ' + behalfTripShort(behalfTripDate);
+  document.getElementById('behalf-confirm-summary').innerHTML = `
+    <div class="behalf-summary-row"><label>Trip</label><strong>${behalfEsc(behalfTripDay(behalfTripDate))} · ${behalfEsc(trip.time || '')}</strong></div>
+    <div class="behalf-summary-row"><label>Seat</label><strong>Seat ${behalfSeatNumber}</strong></div>
+    <div class="behalf-summary-row"><label>Employee</label><strong>${behalfEsc(user.name)}</strong></div>
+    <div class="behalf-summary-row"><label>ID</label><strong>${behalfEsc(user.employeeId || '')}${user.department ? ' · ' + behalfEsc(user.department) : ''}</strong></div>
+  `;
+  const warn = document.getElementById('behalf-confirm-warning');
+  const btn = document.getElementById('behalf-confirm-btn');
+  if(existing) {
+    warn.style.display = 'block';
+    warn.innerHTML = behalfEsc(user.name) + ' already has a booking on this date (Seat ' + existing.seatNumber + '). Cancel that one first.';
+    btn.disabled = true;
+  } else {
+    warn.style.display = 'none';
+    warn.innerHTML = '';
+    btn.disabled = false;
+  }
+  showBehalfPanel('confirm');
+  setBehalfStep(4);
+}
+
+function behalfBackToSearch() {
+  showBehalfPanel('employee');
+  setBehalfStep(3);
+}
+
 function confirmBookOnBehalf() {
-  const userId = document.getElementById('behalf-employee').value;
-  const tripDate = document.getElementById('behalf-trip').value;
-  const seatNumber = parseInt(document.getElementById('behalf-seat').value);
-  if(!userId || !tripDate || !seatNumber) return showAlert('Please fill all fields', 'error');
+  const userId = behalfEmployeeId;
+  const tripDate = behalfTripDate;
+  const seatNumber = behalfSeatNumber;
+  if(!userId || !tripDate || !seatNumber) return behalfBanner('Pick a trip date, a seat and an employee first.', true);
   const user = users.find(u => u.id === userId);
   const trip = trips.find(t => t.date === tripDate);
-  if(!user || !trip) return showAlert('Invalid selection', 'error');
-  const existingBooking = bookings.find(b => b.userId === userId && b.tripDate === tripDate && (b.status === 'booked' || b.status === 'boarded'));
-  if(existingBooking) return showAlert('Employee already has a booking for this date', 'error');
-  const booking = {
-    userId: userId, employeeId: user.employeeId, bookedByEmployeeName: 'Admin',
-    name: user.name, relation: 'Self', department: user.department, mobile: user.mobile,
-    tripDate: tripDate, tripTime: trip.time, seatNumber: seatNumber,
-    bookedAt: Date.now(), status: 'booked', secureToken: generateSecureToken(), bookedBy: 'admin'
-  };
-  db.ref('bus/bookings').push(booking).then(() => {
-    showAlert('Booking created for ' + user.name + ' on ' + formatDateDisplay(tripDate), 'success');
-    closeModal('book-on-behalf-modal');
+  if(!user || !trip) return behalfBanner('Invalid selection', true);
+
+  // Guard 1: the seat must still be free.
+  if(isSeatTaken(tripDate, seatNumber)) {
+    behalfSeatNumber = null;
+    behalfEmployeeId = null;
+    renderBehalfSeatLayout();
+    showBehalfPanel('seat');
+    setBehalfStep(2);
+    behalfBanner('Seat ' + seatNumber + ' is already booked. Pick another seat.', true);
+    return;
+  }
+  // Guard 2: one booking per employee per trip date.
+  const existingBooking = bookings.find(b =>
+    b.userId === userId && b.tripDate === tripDate && (b.status === 'booked' || b.status === 'boarded'));
+  if(existingBooking) {
+    behalfEmployeeId = null;
+    showBehalfPanel('employee');
+    setBehalfStep(3);
+    behalfBanner(behalfEsc(user.name) + ' already has a booking on this date (Seat ' + existingBooking.seatNumber + ').', true);
+    return;
+  }
+
+  const btn = document.getElementById('behalf-confirm-btn');
+  if(btn) btn.disabled = true;
+  reserveSeat(tripDate, seatNumber).then(res => {
+    if(!res.ok) {
+      if(btn) btn.disabled = false;
+      behalfSeatNumber = null;
+      behalfEmployeeId = null;
+      renderBehalfSeatLayout();
+      showBehalfPanel('seat');
+      setBehalfStep(2);
+      behalfBanner('Seat ' + seatNumber + ' was taken just now. Pick another seat.', true);
+      return;
+    }
+    const booking = {
+      userId: userId, employeeId: user.employeeId, bookedByEmployeeName: 'Admin',
+      name: user.name, relation: 'Self', department: user.department, mobile: user.mobile,
+      tripDate: tripDate, tripTime: trip.time, seatNumber: seatNumber,
+      bookedAt: Date.now(), status: 'booked', secureToken: generateSecureToken(), bookedBy: 'admin'
+    };
+    db.ref('bus/bookings').push(booking).then(ref => {
+      // Show the new seat straight away; the live bookings listener replaces this array a moment later.
+      if(ref && ref.key && !bookings.some(b => b.id === ref.key)) bookings.push({id: ref.key, ...booking});
+      if(btn) btn.disabled = false;
+      behalfSeatNumber = null;
+      behalfEmployeeId = null;
+      renderBehalfSeatLayout();
+      showBehalfPanel('seat');
+      setBehalfStep(2);
+      behalfBanner('Booked seat ' + seatNumber + ' for ' + behalfEsc(user.name) + ' on ' + behalfEsc(behalfTripDay(tripDate)) + '.');
+    }).catch(err => {
+      if(btn) btn.disabled = false;
+      behalfBanner('Error: ' + behalfEsc(err.message), true);
+    });
   });
 }
 
