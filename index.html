@@ -687,6 +687,18 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
 .adm-tab.active{background:var(--gradient-brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 14px -4px rgba(15,118,110,0.5);}
 .adm-empty{text-align:center;color:var(--text-subtle);padding:32px;font-size:0.88rem;}
 .adm-seat-wrap{background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);border:2px solid var(--border);border-radius:var(--radius-lg);padding:20px;}
+.dash-date-wrap{position:relative;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.dash-date-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;font-size:0.9rem;background:#fff;}
+.dash-clear{background:#fff;border:1.5px solid var(--brand-100);color:var(--brand-dark);border-radius:999px;padding:8px 14px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;}
+.dash-clear:hover{background:var(--brand-100);}
+.dash-cal-pop{position:fixed;top:0;left:0;z-index:1200;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-2xl);padding:14px;width:min(340px,calc(100vw - 24px));}
+.dash-cal-pop .calendar-header{margin-bottom:8px;gap:8px;}
+.dash-cal-pop .cal-nav-btn{width:34px;height:34px;font-size:1rem;border-radius:10px;}
+.dash-cal-pop .calendar-header h3{font-size:1rem;}
+.dash-cal-pop .calendar-grid{gap:4px;margin-top:6px;}
+.dash-cal-pop .calendar-dow{padding:6px 0;font-size:0.7rem;}
+.dash-cal-pop .calendar-day{padding:3px 0;}
+.dash-cal-pop .calendar-day .date-box{width:38px;height:38px;font-size:0.9rem;border-radius:10px;}
 #admin-seat-grid .seat{padding:10px 4px;min-height:58px;}
 #admin-seat-grid .seat-number{font-size:1.05rem;}
 #admin-seat-grid .seat-label{font-size:0.58rem;margin-top:3px;}
@@ -889,9 +901,20 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
       <h2>📊 Dashboard Overview</h2>
       <div class="filter-bar">
         <label style="font-weight:700;color:var(--brand);margin-right:10px;align-self:center;">Filter by Date:</label>
-        <select id="dashboard-date-filter" onchange="updateDashboardStats()" style="max-width:280px;">
-          <option value="all">All Dates</option>
-        </select>
+        <div class="dash-date-wrap">
+          <button type="button" class="btn btn-outline dash-date-btn" id="dashboard-date-btn" onclick="toggleDashboardCalendar()">
+            📅 <span id="dashboard-date-label">All Dates</span>
+          </button>
+          <button type="button" class="dash-clear" id="dashboard-date-clear" onclick="clearDashboardDate()" style="display:none;">✕ Show all dates</button>
+          <div class="dash-cal-pop" id="dashboard-cal-pop" style="display:none;">
+            <div class="calendar-header">
+              <button type="button" class="cal-nav-btn" onclick="dashboardCalShift(-1)" aria-label="Previous month">‹</button>
+              <h3 id="dashboard-cal-title"></h3>
+              <button type="button" class="cal-nav-btn" onclick="dashboardCalShift(1)" aria-label="Next month">›</button>
+            </div>
+            <div class="calendar-grid" id="dashboard-cal-grid"></div>
+          </div>
+        </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;">
         <div class="stat-card">
@@ -2111,25 +2134,17 @@ function saveBooking(passengerName, relation) {
   });
 }
 
+let dashboardDate = null;
+let dashboardCalMonth = null; // null = follow the next upcoming trip until the admin changes month
+
 function updateDashboardStats() {
-  const dateFilter = document.getElementById('dashboard-date-filter');
-  if (!dateFilter) return;
-  const selectedDate = dateFilter.value;
-  const uniqueDates = [...new Set(trips.map(t => t.date))].sort().reverse();
-  const currentValue = dateFilter.value;
-  dateFilter.innerHTML = '<option value="all">All Dates</option>';
-  uniqueDates.forEach(date => {
-    const option = document.createElement('option');
-    option.value = date;
-    option.textContent = formatDateDisplay(date);
-    dateFilter.appendChild(option);
-  });
-  if (uniqueDates.includes(currentValue) || currentValue === 'all') dateFilter.value = currentValue;
+  const btn = document.getElementById('dashboard-date-btn');
+  if (!btn) return;
   let filteredTrips = trips;
   let filteredBookings = bookings;
-  if (selectedDate !== 'all') {
-    filteredTrips = trips.filter(t => t.date === selectedDate);
-    filteredBookings = bookings.filter(b => b.tripDate === selectedDate);
+  if (dashboardDate) {
+    filteredTrips = trips.filter(t => t.date === dashboardDate);
+    filteredBookings = bookings.filter(b => b.tripDate === dashboardDate);
   }
   const totalTrips = filteredTrips.length;
   const totalCapacity = totalTrips * 22;
@@ -2140,7 +2155,78 @@ function updateDashboardStats() {
   if(document.getElementById('stat-booked')) document.getElementById('stat-booked').innerText = totalBooked;
   if(document.getElementById('stat-available')) document.getElementById('stat-available').innerText = totalAvailable;
   if(document.getElementById('stat-boarded')) document.getElementById('stat-boarded').innerText = totalBoarded;
+  const label = document.getElementById('dashboard-date-label');
+  if(label) label.textContent = dashboardDate ? behalfTripShort(dashboardDate) : 'All Dates';
+  const clearBtn = document.getElementById('dashboard-date-clear');
+  if(clearBtn) clearBtn.style.display = dashboardDate ? 'inline-flex' : 'none';
 }
+
+function toggleDashboardCalendar() {
+  const pop = document.getElementById('dashboard-cal-pop');
+  const btn = document.getElementById('dashboard-date-btn');
+  if(!pop || !btn) return;
+  if(pop.style.display !== 'none') { pop.style.display = 'none'; return; }
+  renderDashboardCalendar();
+  pop.style.display = 'block';
+  placeDashboardCalendar();
+}
+
+// keep the calendar inside the window, next to the button
+function placeDashboardCalendar() {
+  const pop = document.getElementById('dashboard-cal-pop');
+  const btn = document.getElementById('dashboard-date-btn');
+  if(!pop || !btn) return;
+  const r = btn.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let left = r.left;
+  if(left + w > window.innerWidth - 12) left = window.innerWidth - w - 12;
+  if(left < 12) left = 12;
+  let top = r.bottom + 8;
+  if(top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 8);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function renderDashboardCalendar() {
+  drawTripCalendar({
+    grid: 'dashboard-cal-grid',
+    title: 'dashboard-cal-title',
+    month: dashboardCalMonth || adminCalDefaultMonth(),
+    pastPickable: true,
+    onPick: dashboardSelectDate
+  });
+}
+
+function dashboardCalShift(delta) {
+  const base = dashboardCalMonth || adminCalDefaultMonth();
+  dashboardCalMonth = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+  renderDashboardCalendar();
+}
+
+function dashboardSelectDate(dateStr) {
+  dashboardDate = dateStr;
+  const pop = document.getElementById('dashboard-cal-pop');
+  if(pop) pop.style.display = 'none';
+  updateDashboardStats();
+}
+
+function clearDashboardDate() {
+  dashboardDate = null;
+  updateDashboardStats();
+}
+
+// close the calendar when scrolling or tapping anywhere outside it
+window.addEventListener('scroll', function() {
+  const pop = document.getElementById('dashboard-cal-pop');
+  if(pop && pop.style.display !== 'none') pop.style.display = 'none';
+}, true);
+
+document.addEventListener('click', function(e) {
+  const pop = document.getElementById('dashboard-cal-pop');
+  if(!pop || pop.style.display === 'none') return;
+  if(e.target.closest('#dashboard-cal-pop') || e.target.closest('#dashboard-date-btn')) return;
+  pop.style.display = 'none';
+});
 
 function addTrip() {
   const date = document.getElementById('trip-date').value;
