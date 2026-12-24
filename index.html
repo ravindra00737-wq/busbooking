@@ -625,13 +625,6 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
 .behalf-step.done{background:#fff;border-color:var(--brand-100);color:var(--brand);}
 .behalf-arrow{color:var(--border-strong);font-size:0.8rem;}
 .behalf-panel-sub{color:var(--text-muted);font-size:0.88rem;margin-bottom:16px;}
-.behalf-trip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
-.behalf-trip-card{background:#fff;border:2px solid var(--border);border-radius:var(--radius-md);padding:16px;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.18s ease;}
-.behalf-trip-card:hover{border-color:var(--brand-light);box-shadow:var(--shadow-lg);transform:translateY(-2px);}
-.behalf-trip-day{font-size:1rem;font-weight:800;color:var(--text);}
-.behalf-trip-time{font-size:0.82rem;color:var(--text-muted);margin-top:2px;}
-.behalf-trip-seats{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;background:var(--brand-50);color:var(--brand-dark);border:1px solid var(--brand-100);padding:4px 10px;border-radius:999px;}
-.behalf-trip-seats.full{background:var(--danger-light);color:var(--danger-dark);border-color:#fca5a5;}
 .behalf-layout-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
 .behalf-back{background:none;border:none;color:var(--brand);font-weight:700;font-size:0.84rem;cursor:pointer;padding:0;font-family:inherit;}
 .behalf-back:hover{text-decoration:underline;}
@@ -679,29 +672,10 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
   .behalf-bus .seats-grid{gap:7px;}
   .behalf-bus .seat{min-height:52px;padding:6px 3px;}
   .seat-name{font-size:0.54rem;}
-  .behalf-trip-grid{grid-template-columns:1fr 1fr;}
 }
 
 /* ===== All Bookings: trip calendar + list / bus layout tabs ===== */
 .adm-head-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:20px;}
-.adm-cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;max-width:780px;}
-.adm-cal-title{font-size:1rem;font-weight:800;color:var(--text);}
-.adm-cal-nav{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--brand);font-size:1.1rem;font-weight:800;cursor:pointer;font-family:inherit;line-height:1;padding:0;}
-.adm-cal-nav:hover{background:var(--brand-50);border-color:var(--brand-light);}
-.adm-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:780px;}
-.adm-cal-dow{text-align:center;font-size:0.72rem;font-weight:800;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.05em;padding:4px 0;}
-.adm-cal-cell{border:1.5px solid var(--border);border-radius:12px;background:#fff;padding:9px 4px;text-align:center;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
-.adm-cal-cell.empty{border:none;background:transparent;}
-.adm-cal-cell.trip{background:var(--brand-50);border-color:var(--brand-light);cursor:pointer;}
-.adm-cal-cell.trip:hover{background:var(--brand-100);box-shadow:var(--shadow-md);}
-.adm-cal-cell.sel{background:var(--gradient-brand);border-color:var(--brand-dark);color:#fff;box-shadow:0 8px 20px -6px rgba(15,118,110,0.6);}
-.adm-cal-day{font-weight:800;font-size:0.95rem;}
-.adm-cal-day.off{color:var(--text-subtle);font-weight:600;}
-.adm-cal-free{font-size:0.62rem;font-weight:700;color:var(--brand-dark);line-height:1.1;}
-.adm-cal-cell.sel .adm-cal-free{color:#fff;}
-.adm-cal-cell.full .adm-cal-free{color:var(--danger-dark);}
-.adm-cal-legend{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);margin-top:12px;max-width:780px;}
-.adm-dot{width:14px;height:14px;border-radius:5px;background:var(--brand-50);border:1.5px solid var(--brand-light);display:inline-block;}
 .adm-selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 0;padding:12px 14px;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:var(--radius);}
 .adm-selbar-date{font-weight:800;color:var(--brand-dark);font-size:0.95rem;}
 .adm-selbar-meta{color:var(--text-muted);font-size:0.82rem;font-weight:600;}
@@ -718,10 +692,6 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
 #admin-seat-grid .seat-label{font-size:0.58rem;margin-top:3px;}
 #admin-seat-grid .seat-name{font-size:0.62rem;}
 @media (max-width:520px){
-  .adm-cal-cell{min-height:50px;padding:6px 2px;}
-  .adm-cal-free{font-size:0.56rem;}
-  .adm-cal{gap:5px;}
-  .adm-cal-day{font-size:0.85rem;}
   .adm-seat-wrap{padding:10px;}
   #admin-seat-grid{gap:7px;}
   #admin-seat-grid .seat{min-height:52px;padding:7px 3px;}
@@ -1037,13 +1007,12 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
         <button class="btn btn-primary" onclick="showBookOnBehalfModal()">➕ Book on Behalf</button>
       </div>
 
-      <div class="adm-cal-head">
-        <button type="button" class="adm-cal-nav" onclick="adminCalShift(-1)">‹</button>
-        <div class="adm-cal-title" id="admin-cal-title"></div>
-        <button type="button" class="adm-cal-nav" onclick="adminCalShift(1)">›</button>
+      <div class="calendar-header">
+        <button type="button" class="cal-nav-btn" onclick="adminCalShift(-1)" aria-label="Previous month">‹</button>
+        <h3 id="admin-cal-title"></h3>
+        <button type="button" class="cal-nav-btn" onclick="adminCalShift(1)" aria-label="Next month">›</button>
       </div>
-      <div class="adm-cal" id="admin-cal-grid"></div>
-      <div class="adm-cal-legend"><span class="adm-dot"></span> Trip date — tap to open</div>
+      <div class="calendar-grid" id="admin-cal-grid"></div>
 
       <div class="adm-selbar">
         <div class="adm-selbar-date" id="admin-selbar-date">All dates</div>
@@ -1175,7 +1144,12 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
 
     <div id="behalf-panel-date" class="behalf-panel">
       <p class="behalf-panel-sub">First pick the trip. Each date has its own seats.</p>
-      <div class="behalf-trip-grid" id="behalf-trip-grid"></div>
+      <div class="calendar-header">
+        <button type="button" class="cal-nav-btn" onclick="behalfCalShift(-1)" aria-label="Previous month">‹</button>
+        <h3 id="behalf-cal-title"></h3>
+        <button type="button" class="cal-nav-btn" onclick="behalfCalShift(1)" aria-label="Next month">›</button>
+      </div>
+      <div class="calendar-grid" id="behalf-cal-grid"></div>
     </div>
 
     <div id="behalf-panel-seat" class="behalf-panel" style="display:none;">
@@ -2521,46 +2495,60 @@ function adminTripBookingCount(dateStr) {
   return bookings.filter(b => b.tripDate === dateStr && (b.status === 'booked' || b.status === 'boarded')).length;
 }
 
-function renderAdminBookingCalendar() {
-  const grid = document.getElementById('admin-cal-grid');
-  if(!grid) return;
-  const month = adminCalMonth || adminCalDefaultMonth();
-  const titleEl = document.getElementById('admin-cal-title');
-  if(titleEl) titleEl.textContent = month.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
+// One calendar for both places: his own Select Travel Date design, same markup and classes.
+const CAL_DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+function drawTripCalendar(cfg) {
+  const grid = document.getElementById(cfg.grid);
+  const titleEl = document.getElementById(cfg.title);
+  if(!grid || !titleEl) return;
+  titleEl.textContent = cfg.month.toLocaleString('default', {month: 'long', year: 'numeric'});
   grid.innerHTML = '';
-  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d => {
+  CAL_DOW.forEach(d => {
     const el = document.createElement('div');
-    el.className = 'adm-cal-dow';
+    el.className = 'calendar-dow';
     el.textContent = d;
     grid.appendChild(el);
   });
-  const first = new Date(month.getFullYear(), month.getMonth(), 1);
-  const offset = (first.getDay() + 6) % 7; // Monday-first
-  for(let i = 0; i < offset; i++) {
-    const el = document.createElement('div');
-    el.className = 'adm-cal-cell empty';
-    grid.appendChild(el);
-  }
-  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  for(let day = 1; day <= days; day++) {
-    const dateStr = month.getFullYear() + '-' + String(month.getMonth() + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  const y = cfg.month.getFullYear(), m = cfg.month.getMonth();
+  const firstDay = new Date(y, m, 1).getDay();
+  for(let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+  const todayStr = getLocalDateStr(new Date());
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  for(let day = 1; day <= daysInMonth; day++) {
+    const dateStr = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
     const trip = trips.find(t => t.date === dateStr);
-    const cell = document.createElement('div');
-    cell.className = 'adm-cal-cell';
-    if(trip) {
-      const count = adminTripBookingCount(dateStr);
-      const isFull = count >= 22;
-      cell.classList.add('trip');
-      if(isFull) cell.classList.add('full');
-      if(adminBookingDate === dateStr) cell.classList.add('sel');
-      cell.innerHTML = `<div class="adm-cal-day">${day}</div><div class="adm-cal-free">${isFull ? 'Full' : (22 - count) + ' free'}</div>`;
-      cell.title = behalfTripDay(dateStr) + ' · ' + (trip.time || '');
-      cell.onclick = () => adminSelectBookingDate(dateStr);
+    const isPast = dateStr < todayStr;
+    const div = document.createElement('div');
+    div.className = 'calendar-day';
+    if(dateStr === todayStr) div.classList.add('today');
+    if(trip && !isPast) {
+      const bookedCount = bookings.filter(b => b.tripDate === dateStr && b.status === 'booked').length;
+      const isFull = bookedCount >= 22;
+      div.classList.add(isFull ? 'full' : 'available');
+      div.title = formatDateDisplay(dateStr) + ' • ' + (trip.time || '') + ' • ' + (isFull ? 'Full' : 'Available');
+      div.onclick = () => cfg.onPick(dateStr);
+    } else if(trip && isPast && cfg.pastPickable) {
+      div.classList.add('disabled');
+      div.style.cursor = 'pointer';
+      div.title = formatDateDisplay(dateStr) + ' • ' + (trip.time || '');
+      div.onclick = () => cfg.onPick(dateStr);
     } else {
-      cell.innerHTML = `<div class="adm-cal-day off">${day}</div>`;
+      div.classList.add('disabled');
     }
-    grid.appendChild(cell);
+    div.innerHTML = `<div class="date-box">${day}</div>`;
+    grid.appendChild(div);
   }
+}
+
+function renderAdminBookingCalendar() {
+  drawTripCalendar({
+    grid: 'admin-cal-grid',
+    title: 'admin-cal-title',
+    month: adminCalMonth || adminCalDefaultMonth(),
+    pastPickable: true,
+    onPick: adminSelectBookingDate
+  });
 }
 
 function renderAdminBookingBar() {
@@ -2709,6 +2697,7 @@ function deleteBooking(bookingId) {
 let behalfTripDate = null;
 let behalfSeatNumber = null;
 let behalfEmployeeId = null;
+let behalfCalMonth = null; // null = follow the next upcoming trip until the admin changes month
 
 // Same seat layout the employee seat map uses.
 const BEHALF_SEAT_LAYOUT = [
@@ -2785,7 +2774,7 @@ function showBookOnBehalfModal() {
   behalfSeatNumber = null;
   behalfEmployeeId = null;
   behalfBanner('');
-  renderBehalfTrips();
+  renderBehalfCalendar();
   showBehalfPanel('date');
   setBehalfStep(1);
   document.getElementById('book-on-behalf-modal').classList.add('active');
@@ -2799,26 +2788,20 @@ function closeBehalfFlow() {
 }
 
 // Step 1: trip date
-function renderBehalfTrips() {
-  const grid = document.getElementById('behalf-trip-grid');
-  const list = trips.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
-  if(!list.length) {
-    grid.innerHTML = '<div class="behalf-no-results">No trips have been added yet. Add a trip first, then come back.</div>';
-    return;
-  }
-  grid.innerHTML = list.map(t => {
-    const count = behalfBookingsFor(t.date).length;
-    const isFull = count >= 22;
-    const route = t.route ? ' · ' + behalfEsc(t.route) : '';
-    return `<button type="button" class="behalf-trip-card" data-date="${behalfEsc(t.date)}">
-      <div class="behalf-trip-day">${behalfEsc(behalfTripDay(t.date))}</div>
-      <div class="behalf-trip-time">${behalfEsc(t.time || '')}${route}</div>
-      <div class="behalf-trip-seats${isFull ? ' full' : ''}">${isFull ? 'Bus full' : (22 - count) + ' seats free'}</div>
-    </button>`;
-  }).join('');
-  grid.querySelectorAll('.behalf-trip-card').forEach(el => {
-    el.onclick = () => behalfSelectDate(el.getAttribute('data-date'));
+function renderBehalfCalendar() {
+  drawTripCalendar({
+    grid: 'behalf-cal-grid',
+    title: 'behalf-cal-title',
+    month: behalfCalMonth || adminCalDefaultMonth(),
+    pastPickable: false,
+    onPick: behalfSelectDate
   });
+}
+
+function behalfCalShift(delta) {
+  const base = behalfCalMonth || adminCalDefaultMonth();
+  behalfCalMonth = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+  renderBehalfCalendar();
 }
 
 function behalfSelectDate(dateStr) {
@@ -2835,7 +2818,7 @@ function behalfBackToDates() {
   behalfTripDate = null;
   behalfSeatNumber = null;
   behalfEmployeeId = null;
-  renderBehalfTrips();
+  renderBehalfCalendar();
   showBehalfPanel('date');
   setBehalfStep(1);
 }
