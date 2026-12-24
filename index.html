@@ -691,7 +691,7 @@ tbody tr:nth-child(even):hover{background:var(--brand-50);}
 .dash-date-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;font-size:0.9rem;background:#fff;}
 .dash-clear{background:#fff;border:1.5px solid var(--brand-100);color:var(--brand-dark);border-radius:999px;padding:8px 14px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;}
 .dash-clear:hover{background:var(--brand-100);}
-.dash-cal-pop{position:fixed;top:0;left:0;z-index:1200;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-2xl);padding:14px;width:min(340px,calc(100vw - 24px));}
+.dash-cal-pop{position:fixed;top:0;left:0;z-index:900;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-2xl);padding:14px;width:min(340px,calc(100vw - 24px));}
 .dash-cal-pop .calendar-header{margin-bottom:8px;gap:8px;}
 .dash-cal-pop .cal-nav-btn{width:34px;height:34px;font-size:1rem;border-radius:10px;}
 .dash-cal-pop .calendar-header h3{font-size:1rem;}
@@ -2166,23 +2166,48 @@ function toggleDashboardCalendar() {
   const btn = document.getElementById('dashboard-date-btn');
   if(!pop || !btn) return;
   if(pop.style.display !== 'none') { pop.style.display = 'none'; return; }
+  // the dashboard card uses overflow:hidden and lifts on hover (transform), which would
+  // drag a position:fixed panel around and clip it, so the panel lives on <body>
+  if(pop.parentNode !== document.body) document.body.appendChild(pop);
   renderDashboardCalendar();
   pop.style.display = 'block';
   placeDashboardCalendar();
 }
 
-// keep the calendar inside the window, next to the button
+// layout position, ignoring hover transforms (the card lifts 4px and the button 2px on
+// hover, so getBoundingClientRect would make the panel drift with the pointer)
+function layoutBox(el) {
+  let x = 0, y = 0, n = el;
+  while(n) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  const left = x - window.scrollX, top = y - window.scrollY;
+  return {left: left, top: top, right: left + el.offsetWidth, bottom: top + el.offsetHeight};
+}
+
+// keep the calendar inside the window, tight under the button
 function placeDashboardCalendar() {
   const pop = document.getElementById('dashboard-cal-pop');
   const btn = document.getElementById('dashboard-date-btn');
   if(!pop || !btn) return;
-  const r = btn.getBoundingClientRect();
+  const r = layoutBox(btn);
   const w = pop.offsetWidth, h = pop.offsetHeight;
   let left = r.left;
   if(left + w > window.innerWidth - 12) left = window.innerWidth - w - 12;
   if(left < 12) left = 12;
-  let top = r.bottom + 8;
-  if(top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 8);
+  let top = r.bottom + 4;
+  pop.style.maxHeight = '';
+  pop.style.overflowY = '';
+  const roomBelow = window.innerHeight - top - 12;
+  if(h > roomBelow) {
+    const roomAbove = r.top - 4 - 12;
+    if(h <= roomAbove) {
+      top = r.top - h - 4;                       // open upwards, full height
+    } else if(roomBelow >= 160) {
+      pop.style.maxHeight = roomBelow + 'px';    // short window: stay under the button and scroll inside
+      pop.style.overflowY = 'auto';
+    } else {
+      top = Math.max(12, window.innerHeight - h - 12);
+    }
+  }
   pop.style.left = left + 'px';
   pop.style.top = top + 'px';
 }
@@ -2215,11 +2240,22 @@ function clearDashboardDate() {
   updateDashboardStats();
 }
 
-// close the calendar when scrolling or tapping anywhere outside it
-window.addEventListener('scroll', function() {
+// the panel stays open while the page moves: keep it anchored under the button
+function keepDashboardCalendarPlaced() {
+  const pop = document.getElementById('dashboard-cal-pop');
+  const btn = document.getElementById('dashboard-date-btn');
+  if(!pop || !btn || pop.style.display === 'none') return;
+  const r = layoutBox(btn);
+  if(r.bottom < 0 || r.top > window.innerHeight) { pop.style.display = 'none'; return; }
+  placeDashboardCalendar();
+}
+window.addEventListener('scroll', keepDashboardCalendarPlaced, true);
+window.addEventListener('resize', keepDashboardCalendarPlaced);
+document.addEventListener('keydown', function(e) {
+  if(e.key !== 'Escape' && e.key !== 'Esc') return;
   const pop = document.getElementById('dashboard-cal-pop');
   if(pop && pop.style.display !== 'none') pop.style.display = 'none';
-}, true);
+});
 
 document.addEventListener('click', function(e) {
   const pop = document.getElementById('dashboard-cal-pop');
